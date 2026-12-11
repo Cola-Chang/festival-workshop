@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大型展演藝術節活動企劃書實作工作坊（純原生可內嵌架構 v3.1）</title>
+  <style>
+    /* =====================================================================
+       Scoped CSS：所有樣式嚴格封裝於 .platform-embed-root 內，不污染宿主網頁
+       ===================================================================== */
+    .platform-embed-root {
+      --fw-navy: #0F172A;
+      --fw-navy-2: #1E293B;
+      --fw-bg: #FDFBF7;
+      --fw-card: #FFFFFF;
+      --fw-soft: #F8FAFC;
+      --fw-border: #E2E8F0;
+      --fw-text: #1E293B;
+      --fw-muted: #64748B;
+      --fw-amber: #D97706;
+      --fw-amber-dark: #B45309;
+      --fw-amber-soft: #FEF3C7;
+      --fw-indigo: #4338CA;
+      --fw-indigo-soft: #EEF2FF;
+      --fw-emerald: #059669;
+      --fw-emerald-soft: #ECFDF5;
+      --fw-danger: #DC2626;
+      --fw-danger-soft: #FEF2F2;
+      --fw-radius: 14px;
+      --fw-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background-color: var(--fw-bg);
+      color: var(--fw-text);
+      line-height: 1.6;
+      box-sizing: border-box;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    .platform-embed-root *, .platform-embed-root *::before, .platform-embed-root *::after {
+      box-sizing: border-box;
+    }
+    .platform-embed-root h1, .platform-embed-root h2, .platform-embed-root h3,
+    .platform-embed-root h4, .platform-embed-root p, .platform-embed-root ul {
+      margin: 0;
+    }
+    .platform-embed-root button, .platform-embed-root input,
+    .platform-embed-root select, .platform-embed-root textarea {
+      font-family: inherit;
+    }
+
+    /* 共用容器與工具類 */
+    .platform-embed-root .fw-container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    .platform-embed-root .fw-hidden { display: none !important; }
+    .platform-embed-root .fw-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .platform-embed-root .fw-mt-3 { margin-top: 12px; }
+    .platform-embed-root .fw-mt-4 { margin-top: 16px; }
+    .platform-embed-root .fw-mb-3 { margin-bottom: 12px; }
+    .platform-embed-root .fw-mb-4 { margin-bottom: 16px; }
+
+    /* 導覽列 Header */
+    .platform-embed-root .fw-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--fw-navy);
+      color: #FFFFFF;
+      border-bottom: 1px solid #1E293B;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+    .platform-embed-root .fw-header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .platform-embed-root .fw-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .platform-embed-root .fw-brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #F59E0B, #C2410C);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #FFF;
+      font-size: 20px;
+    }
+    .platform-embed-root .fw-brand-title { font-size: 16px; font-weight: 800; color: #FFF; line-height: 1.25; }
+    .platform-embed-root .fw-brand-sub { font-size: 12px; color: #FBBF24; font-weight: 500; }
+
+    .platform-embed-root .fw-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .platform-embed-root .fw-tab-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .platform-embed-root .fw-tab-btn:hover { background: #1E293B; color: #FFF; }
+    .platform-embed-root .fw-tab-btn.is-active { background: var(--fw-amber); color: #FFF; }
+
+    .platform-embed-root .fw-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 頂部即時存檔與同步狀態列 */
+    .platform-embed-root .fw-status-strip {
+      background: #1E293B;
+      border-top: 1px solid #334155;
+      padding: 6px 0;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+    .platform-embed-root .fw-status-strip-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .platform-embed-root .fw-status-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .platform-embed-root .fw-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .platform-embed-root .fw-dot-ok { background: #10B981; }
+    .platform-embed-root .fw-dot-warn { background: #F59E0B; }
+    .platform-embed-root .fw-dot-err { background: #EF4444; }
+    .platform-embed-root .fw-dot-idle { background: #94A3B8; }
+    .platform-embed-root .fw-sync-link {
+      background: rgba(245, 158, 11, 0.18);
+      color: #FDE68A;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .platform-embed-root .fw-sync-link:hover { background: #D97706; color: #FFF; }
+
+    /* 按鈕系統 */
+    .platform-embed-root .fw-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+    .platform-embed-root .fw-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .platform-embed-root .fw-btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .platform-embed-root .fw-btn-primary { background: var(--fw-navy); color: #FFF; }
+    .platform-embed-root .fw-btn-primary:hover:not(:disabled) { background: #1E293B; }
+    .platform-embed-root .fw-btn-amber { background: var(--fw-amber); color: #FFF; }
+    .platform-embed-root .fw-btn-amber:hover:not(:disabled) { background: var(--fw-amber-dark); }
+    .platform-embed-root .fw-btn-amber-soft { background: var(--fw-amber-soft); color: #92400E; border-color: #FDE68A; }
+    .platform-embed-root .fw-btn-amber-soft:hover:not(:disabled) { background: #FDE68A; }
+    .platform-embed-root .fw-btn-emerald { background: var(--fw-emerald); color: #FFF; }
+    .platform-embed-root .fw-btn-emerald:hover:not(:disabled) { background: #047857; }
+    .platform-embed-root .fw-btn-indigo { background: var(--fw-indigo); color: #FFF; }
+    .platform-embed-root .fw-btn-indigo:hover:not(:disabled) { background: #3730A3; }
+    .platform-embed-root .fw-btn-outline { background: #FFF; color: var(--fw-text); border-color: #CBD5E1; }
+    .platform-embed-root .fw-btn-outline:hover:not(:disabled) { background: #F1F5F9; }
+    .platform-embed-root .fw-btn-ghost-dark { background: rgba(255,255,255,0.1); color: #FDE68A; border-color: rgba(255,255,255,0.18); }
+    .platform-embed-root .fw-btn-ghost-dark:hover { background: rgba(255,255,255,0.2); color: #FFF; }
+    .platform-embed-root .fw-btn-danger-outline { background: #FFF; color: var(--fw-danger); border-color: #FECACA; }
+    .platform-embed-root .fw-btn-danger-outline:hover { background: var(--fw-danger-soft); }
+
+    /* 主內容與卡片 */
+    .platform-embed-root .fw-main { flex: 1; padding: 26px 0 40px; }
+    .platform-embed-root .fw-card {
+      background: var(--fw-card);
+      border: 1px solid var(--fw-border);
+      border-radius: var(--fw-radius);
+      padding: 22px;
+      box-shadow: var(--fw-shadow);
+    }
+    .platform-embed-root .fw-card-dark {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      color: #FFF;
+      border-radius: var(--fw-radius);
+      padding: 26px;
+      border: 1px solid #334155;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+    }
+    .platform-embed-root .fw-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .platform-embed-root .fw-badge-amber { background: var(--fw-amber-soft); color: #92400E; }
+    .platform-embed-root .fw-badge-emerald { background: var(--fw-emerald-soft); color: #065F46; }
+    .platform-embed-root .fw-badge-indigo { background: var(--fw-indigo-soft); color: #3730A3; }
+    .platform-embed-root .fw-badge-slate { background: #F1F5F9; color: #475569; }
+    .platform-embed-root .fw-badge-danger { background: var(--fw-danger-soft); color: #B91C1C; }
+
+    /* 響應式網格 */
+    .platform-embed-root .fw-grid { display: grid; gap: 20px; }
+    .platform-embed-root .fw-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .platform-embed-root .fw-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .platform-embed-root .fw-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .platform-embed-root .fw-grid-hero { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; }
+    .platform-embed-root .fw-workshop-layout { display: grid; grid-template-columns: 280px 1fr; gap: 22px; align-items: start; }
+    .platform-embed-root .fw-meta-grid { display: grid; grid-template-columns: 1fr 1.4fr 0.8fr 1.1fr; gap: 14px; align-items: end; }
+    .platform-embed-root .fw-enc-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; }
+
+    /* 表單元件 */
+    .platform-embed-root .fw-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .platform-embed-root .fw-input,
+    .platform-embed-root .fw-select,
+    .platform-embed-root .fw-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--fw-text);
+      background: #FFF;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .platform-embed-root .fw-input:focus,
+    .platform-embed-root .fw-select:focus,
+    .platform-embed-root .fw-textarea:focus {
+      border-color: var(--fw-amber);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+    .platform-embed-root .fw-textarea { resize: vertical; min-height: 76px; }
+
+    /* 計時器 */
+    @keyframes fwPulseAlert {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.65); }
+      50% { box-shadow: 0 0 0 14px rgba(217, 119, 6, 0); }
+    }
+    .platform-embed-root .fw-timer-box {
+      text-align: center;
+      padding: 18px;
+      background: var(--fw-soft);
+      border: 1px solid var(--fw-border);
+      border-radius: 12px;
+      margin: 14px 0;
+    }
+    .platform-embed-root .fw-timer-digits {
+      font-size: 52px;
+      font-weight: 900;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--fw-navy);
+      letter-spacing: 2px;
+      line-height: 1.1;
+    }
+    .platform-embed-root .fw-timer-finished {
+      animation: fwPulseAlert 1.2s infinite;
+      border-color: var(--fw-amber) !important;
+      background: #FEF3C7 !important;
+    }
+
+    /* 進度條 */
+    .platform-embed-root .fw-progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .platform-embed-root .fw-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #EA580C);
+      transition: width 0.3s ease;
+    }
+
+    /* 工作坊側邊選單 */
+    .platform-embed-root .fw-sidebar {
+      position: sticky;
+      top: 118px;
+      background: #FFF;
+      border: 1px solid var(--fw-border);
+      border-radius: var(--fw-radius);
+      padding: 14px;
+      box-shadow: var(--fw-shadow);
+    }
+    .platform-embed-root .fw-mod-btn {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      transition: all 0.15s;
+    }
+    .platform-embed-root .fw-mod-btn:hover { background: #F1F5F9; }
+    .platform-embed-root .fw-mod-btn.is-active { background: var(--fw-navy); color: #FFF; }
+
+    /* 引導提示框 */
+    .platform-embed-root .fw-guide-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: #78350F;
+    }
+    .platform-embed-root .fw-tip-box {
+      background: var(--fw-soft);
+      border: 1px solid var(--fw-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: #475569;
+    }
+
+    /* 表格系統 */
+    .platform-embed-root .fw-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--fw-border);
+      border-radius: 12px;
+      background: #FFF;
+    }
+    .platform-embed-root .fw-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .platform-embed-root .fw-table th {
+      background: #F1F5F9;
+      color: #334155;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--fw-border);
+    }
+    .platform-embed-root .fw-table-dark th {
+      background: var(--fw-navy);
+      color: #FFF;
+    }
+    .platform-embed-root .fw-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+    }
+    .platform-embed-root .fw-table tr:last-child td { border-bottom: none; }
+
+    /* 拖曳上傳區 */
+    .platform-embed-root .fw-dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 136px;
+      border: 2px dashed #CBD5E1;
+      border-radius: 12px;
+      background: #FFF;
+      cursor: pointer;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .platform-embed-root .fw-dropzone:hover,
+    .platform-embed-root .fw-dropzone.is-drag {
+      border-color: var(--fw-amber);
+      background: #FFFBEB;
+    }
+
+    /* 組織架構圖 */
+    .platform-embed-root .fw-org-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .platform-embed-root .fw-org-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .platform-embed-root .fw-org-top-node {
+      background: var(--fw-navy);
+      color: #FFF;
+      border: 2px solid #F59E0B;
+      border-radius: 12px;
+      padding: 10px 16px;
+      min-width: 155px;
+      text-align: center;
+    }
+    .platform-embed-root .fw-org-line {
+      width: 2px;
+      height: 20px;
+      background: #CBD5E1;
+      margin: 0 auto;
+    }
+    .platform-embed-root .fw-org-exec-grid {
+      width: 100%;
+      border-top: 2px solid #CBD5E1;
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .platform-embed-root .fw-org-div-card {
+      background: #FFF;
+      border: 1px solid var(--fw-border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    /* 職位百科清單 */
+    .platform-embed-root .fw-role-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .platform-embed-root .fw-role-item {
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--fw-border);
+      background: #FFF;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .platform-embed-root .fw-role-item.is-active {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+    }
+
+    /* 企劃書出版預覽樣式 */
+    .platform-embed-root .fw-proposal-paper {
+      background: #FFF;
+      border: 1px solid var(--fw-border);
+      border-radius: 16px;
+      overflow: hidden;
+      max-width: 980px;
+      margin: 0 auto;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    }
+    .platform-embed-root .fw-cover {
+      background: linear-gradient(135deg, #020617, #0F172A 55%, #1E293B);
+      color: #FFF;
+      padding: 46px 42px;
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .platform-embed-root .fw-proposal-body {
+      padding: 36px 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .platform-embed-root .fw-sec-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--fw-navy);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #F1F5F9;
+    }
+
+    /* 教師後台排序列與切換開關 */
+    .platform-embed-root .fw-admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #FFF;
+      border: 1px solid var(--fw-border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .platform-embed-root .fw-code-block {
+      background: #020617;
+      color: #6EE7B7;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.55;
+      max-height: 360px;
+    }
+
+    /* Toast 與 Modal */
+    .platform-embed-root .fw-toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+    .platform-embed-root .fw-toast {
+      padding: 11px 16px;
+      border-radius: 11px;
+      color: #FFF;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: all 0.25s;
+    }
+    .platform-embed-root .fw-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .platform-embed-root .fw-modal-box {
+      background: #FFF;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .platform-embed-root .fw-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #94A3B8;
+      padding: 20px;
+      border-top: 1px solid var(--fw-border);
+      margin-top: auto;
+    }
+
+    /* RWD 斷點 */
+    @media (max-width: 960px) {
+      .platform-embed-root .fw-grid-hero,
+      .platform-embed-root .fw-workshop-layout,
+      .platform-embed-root .fw-meta-grid,
+      .platform-embed-root .fw-enc-grid,
+      .platform-embed-root .fw-grid-2,
+      .platform-embed-root .fw-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .platform-embed-root .fw-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .platform-embed-root .fw-sidebar { position: static; }
+      .platform-embed-root .fw-cover, .platform-embed-root .fw-proposal-body { padding: 26px 20px; }
+    }
+
+    /* A4 專業列印樣式 */
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      .platform-embed-root { background: #FFF !important; }
+      .platform-embed-root .fw-no-print { display: none !important; }
+      .platform-embed-root #fw-tab-preview { display: block !important; }
+      .platform-embed-root .fw-proposal-paper {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+      }
+      .platform-embed-root .fw-print-break { page-break-after: always; break-after: page; }
+      .platform-embed-root .fw-print-avoid { page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body style="margin:0;">
+
+<div class="platform-embed-root" id="fw-app-root">
+  <!-- Toast 容器 -->
+  <div id="fw-toast-wrap" class="fw-toast-wrap fw-no-print"></div>
+
+  <!-- 自訂確認 Modal -->
+  <div id="fw-confirm-modal" class="fw-modal-backdrop fw-hidden fw-no-print">
+    <div class="fw-modal-box">
+      <h3 id="fw-modal-title" style="font-size:17px;font-weight:800;margin-bottom:8px;">確認操作</h3>
+      <p id="fw-modal-msg" style="font-size:13.5px;color:#475569;margin-bottom:20px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button id="fw-modal-cancel" class="fw-btn fw-btn-outline">取消</button>
+        <button id="fw-modal-ok" class="fw-btn fw-btn-amber">確認執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頂部導覽列 -->
+  <header class="fw-header fw-no-print">
+    <div class="fw-container fw-header-inner">
+      <div class="fw-brand">
+        <div class="fw-brand-icon">🎭</div>
+        <div>
+          <div class="fw-brand-title">大型展演藝術節活動企劃書實作工作坊</div>
+          <div class="fw-brand-sub">二週課程互動平臺・純原生可內嵌架構 v3.1</div>
+        </div>
+      </div>
+
+      <nav class="fw-nav">
+        <button class="fw-tab-btn is-active" data-tab="guide" onclick="FestivalWorkshop.switchTab('guide')">⏱️ 進度與計時</button>
+        <button class="fw-tab-btn" data-tab="workshop" onclick="FestivalWorkshop.switchTab('workshop')">✍️ 企劃工作坊</button>
+        <button class="fw-tab-btn" data-tab="spreadsheet" onclick="FestivalWorkshop.switchTab('spreadsheet')">☁️ 試算表與繳交</button>
+        <button class="fw-tab-btn" data-tab="preview" onclick="FestivalWorkshop.switchTab('preview')">📑 企劃書生成</button>
+        <button class="fw-tab-btn" data-tab="admin" onclick="FestivalWorkshop.switchTab('admin')">🔒 教師後台</button>
+      </nav>
+
+      <div class="fw-header-actions">
+        <button class="fw-btn fw-btn-sm fw-btn-ghost-dark" onclick="FestivalWorkshop.loadDemoData()">✨ 示範範例</button>
+        <button class="fw-btn fw-btn-sm fw-btn-outline" style="background:#1E293B;color:#CBD5E1;border-color:#334155;" onclick="FestivalWorkshop.confirmClearData()">清空</button>
+      </div>
+    </div>
+
+    <!-- 新增：全域即時存檔與雲端背景同步狀態列 -->
+    <div class="fw-status-strip">
+      <div class="fw-container fw-status-strip-inner">
+        <div class="fw-status-group">
+          <span id="fw-top-local-status"><span class="fw-dot fw-dot-idle"></span>本機暫存待命中</span>
+          <span style="color:#475569;">|</span>
+          <span id="fw-top-cloud-status"><span class="fw-dot fw-dot-idle"></span>雲端狀態偵測中...</span>
+        </div>
+        <div id="fw-top-sync-action"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="fw-main">
+    <div class="fw-container">
+
+      <!-- ================= 分頁一：課程進度與計時器 ================= -->
+      <section id="fw-tab-guide" class="fw-tab-pane fw-grid">
+        <div class="fw-grid-hero">
+          <div class="fw-card-dark" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
+            <div>
+              <span class="fw-badge fw-badge-amber" style="margin-bottom:12px;">🎭 二週實戰工作坊・共 240 分鐘</span>
+              <h2 style="font-size:24px;font-weight:900;margin-bottom:10px;line-height:1.3;">從策展靈感到團隊落地的藝術節企劃課</h2>
+              <p style="font-size:14px;color:#CBD5E1;line-height:1.7;">
+                整合動態模組引導填寫、前端壓縮 LOGO 雲端存檔、13 種大型展演職位百科與即時組織架構圖、15 秒自動雲端背景同步、無損 CSV 雙向串接與離線出版級企劃書一鍵生成。
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="fw-btn fw-btn-amber" onclick="FestivalWorkshop.switchTab('workshop')">進入企劃工作坊 →</button>
+              <button class="fw-btn fw-btn-ghost-dark" onclick="FestivalWorkshop.loadDemoData(); FestivalWorkshop.switchTab('preview');">預覽「淡水光影藝術節」成品</button>
+            </div>
+          </div>
+
+          <div id="fw-timer-card" class="fw-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="fw-between">
+              <strong style="font-size:15px;">⏱️ 課堂討論控場計時器</strong>
+              <span id="fw-timer-badge" class="fw-badge fw-badge-slate">待命中</span>
+            </div>
+            <div class="fw-timer-box">
+              <div id="fw-timer-display" class="fw-timer-digits">15:00</div>
+              <div style="font-size:12px;color:#64748B;margin-top:4px;">點擊下方按鈕快速設定小組討論時間</div>
+            </div>
+            <div class="fw-grid-4 fw-mb-3">
+              <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.setTimer(5)">5 分鐘</button>
+              <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.setTimer(10)">10 分鐘</button>
+              <button class="fw-btn fw-btn-sm fw-btn-amber-soft" onclick="FestivalWorkshop.setTimer(15)">15 分鐘</button>
+              <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.setTimer(20)">20 分鐘</button>
+            </div>
+            <div class="fw-grid-2">
+              <button id="fw-timer-toggle" class="fw-btn fw-btn-primary" onclick="FestivalWorkshop.toggleTimer()">▶ 開始倒數</button>
+              <button class="fw-btn fw-btn-outline" onclick="FestivalWorkshop.resetTimer()">↺ 重設時間</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fw-grid-2">
+          <div class="fw-card">
+            <div class="fw-between fw-mb-3">
+              <div>
+                <span class="fw-badge fw-badge-amber">Week 1・120 分鐘</span>
+                <h3 style="font-size:17px;font-weight:800;margin-top:6px;">核心定位、LOGO 視覺與節目靈魂</h3>
+              </div>
+              <span class="fw-badge fw-badge-slate">模組 01–07</span>
+            </div>
+            <ul style="padding-left:18px;font-size:13.5px;color:#475569;display:flex;flex-direction:column;gap:8px;">
+              <li><strong>20 分鐘｜破冰導讀：</strong>解析經典展演案例，分組並體驗示範範例。</li>
+              <li><strong>40 分鐘｜模組 01–04：</strong>確立 Slogan、上傳活動 LOGO、設定量化 KPI 與核心 TA。</li>
+              <li><strong>45 分鐘｜模組 05–07：</strong>設計三大記憶點（Hook）、編排 Rundown 換場與 OMO 宣傳波段。</li>
+              <li><strong>15 分鐘｜快閃存檔：</strong>各組 2 分鐘分享，確認頂部狀態列顯示「雲端已同步」。</li>
+            </ul>
+          </div>
+
+          <div class="fw-card">
+            <div class="fw-between fw-mb-3">
+              <div>
+                <span class="fw-badge fw-badge-indigo">Week 2・120 分鐘</span>
+                <h3 style="font-size:17px;font-weight:800;margin-top:6px;">團隊組織、營運預算與企劃成書</h3>
+              </div>
+              <span class="fw-badge fw-badge-slate">模組 08–12</span>
+            </div>
+            <ul style="padding-left:18px;font-size:13.5px;color:#475569;display:flex;flex-direction:column;gap:8px;">
+              <li><strong>45 分鐘｜模組 08–09：</strong>盤點場地 AV 動線，透過職位百科建立團隊編制與視覺化組織圖。</li>
+              <li><strong>40 分鐘｜模組 10–12：</strong>規劃里程碑時程、編列含保險與 5~10% 預備金預算及風險 Plan B。</li>
+              <li><strong>20 分鐘｜定稿成書：</strong>狀態改為「已確認定稿」，同步雲端並輸出 A4 PDF 或離線 HTML。</li>
+              <li><strong>15 分鐘｜提案 Pitch：</strong>教師由試算表一鍵切換各組投影展示與評審問答。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 分頁二：互動式企劃工作坊 ================= -->
+      <section id="fw-tab-workshop" class="fw-tab-pane fw-hidden fw-grid">
+        <div class="fw-card">
+          <div class="fw-meta-grid">
+            <div>
+              <label class="fw-label">組別編號 / 名稱</label>
+              <input id="fw-meta-group" class="fw-input" type="text" placeholder="例如：第一組" oninput="FestivalWorkshop.updateMeta('group', this.value)" />
+            </div>
+            <div>
+              <label class="fw-label">組員名單</label>
+              <input id="fw-meta-members" class="fw-input" type="text" placeholder="例如：王小明、林美玲、陳大華" oninput="FestivalWorkshop.updateMeta('members', this.value)" />
+            </div>
+            <div>
+              <label class="fw-label">審核狀態</label>
+              <select id="fw-meta-status" class="fw-select" onchange="FestivalWorkshop.updateMeta('status', this.value)">
+                <option value="草稿">📝 草稿</option>
+                <option value="討論中">💬 討論中</option>
+                <option value="已確認定稿">✅ 已確認定稿</option>
+              </select>
+            </div>
+            <div>
+              <div class="fw-between" style="font-size:12px;font-weight:700;margin-bottom:6px;">
+                <span style="color:#475569;">整體完成度</span>
+                <span id="fw-progress-text" style="color:#D97706;">0% (0/12)</span>
+              </div>
+              <div class="fw-progress-track"><div id="fw-progress-bar" class="fw-progress-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fw-workshop-layout">
+          <aside class="fw-sidebar">
+            <div style="font-size:11px;font-weight:800;color:#64748B;letter-spacing:1px;margin-bottom:10px;padding:0 6px;">課程開放模組清單</div>
+            <div id="fw-modules-dynamic-nav"></div>
+          </aside>
+
+          <div class="fw-card">
+            <div id="fw-module-form-container"></div>
+            <div class="fw-between fw-mt-4" style="padding-top:18px;border-top:1px solid #E2E8F0;">
+              <button id="fw-btn-prev" class="fw-btn fw-btn-outline" onclick="FestivalWorkshop.navigateModule(-1)">← 上一模組</button>
+              <div id="fw-bottom-save-status" style="font-size:12px;color:#64748B;font-weight:600;text-align:center;"></div>
+              <button id="fw-btn-next" class="fw-btn fw-btn-primary" onclick="FestivalWorkshop.navigateModule(1)">下一模組 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 分頁三：試算表與雲端繳交 ================= -->
+      <section id="fw-tab-spreadsheet" class="fw-tab-pane fw-hidden fw-grid">
+        <div class="fw-grid-2">
+          <div class="fw-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <span class="fw-badge fw-badge-indigo fw-mb-3">Google Sheets 雲端即時同步</span>
+              <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">☁️ 繳交本組企劃至課程試算表</h3>
+              <p style="font-size:13px;color:#475569;margin-bottom:12px;">
+                系統以唯一組別識別碼（<code id="fw-group-id-badge" style="background:#F1F5F9;padding:2px 6px;border-radius:6px;font-size:11px;"></code>）安全同步，支援停止輸入 15 秒及切換模組自動背景上傳。
+              </p>
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;font-size:12.5px;">
+                <div><strong>準備繳交：</strong><span id="fw-export-info" style="color:#B45309;font-weight:700;">尚未填寫</span></div>
+                <div style="margin-top:4px;"><strong>雲端連線狀態：</strong><span id="fw-cloud-status-badge"></span></div>
+              </div>
+            </div>
+            <div class="fw-grid-2">
+              <button class="fw-btn fw-btn-amber" onclick="FestivalWorkshop.pushToGoogleSheets()">☁️ 立即上傳本組</button>
+              <button class="fw-btn fw-btn-primary" onclick="FestivalWorkshop.pullFromGoogleSheets()">🔄 讀取全班各組</button>
+            </div>
+          </div>
+
+          <div class="fw-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <span class="fw-badge fw-badge-emerald fw-mb-3">離線無損備份（UTF-8 BOM）</span>
+              <h3 style="font-size:17px;font-weight:800;margin-bottom:6px;">📥 標準 CSV 試算表匯出 / 匯入</h3>
+              <p style="font-size:13px;color:#475569;margin-bottom:12px;">
+                內含可讀欄位與原始 JSON 結構，匯入單組或多組彙整 CSV 時可 100% 完整還原不跑版。
+              </p>
+              <label id="fw-csv-dropzone" for="fw-csv-input" class="fw-dropzone" style="min-height:92px;">
+                <span style="font-size:13px;font-weight:700;color:#334155;">📄 點擊選擇或拖曳 .csv 檔案匯入</span>
+                <span style="font-size:11.5px;color:#94A3B8;margin-top:4px;">支援單組或全班多組彙整 CSV</span>
+                <input id="fw-csv-input" type="file" accept=".csv,text/csv" class="fw-hidden" onchange="FestivalWorkshop.handleCSVFile(event)" />
+              </label>
+            </div>
+            <button class="fw-btn fw-btn-emerald" style="width:100%;" onclick="FestivalWorkshop.exportCSV()">⬇️ 下載目前組別 CSV 試算表 (.csv)</button>
+          </div>
+        </div>
+
+        <div class="fw-card">
+          <div class="fw-between fw-mb-4">
+            <div>
+              <h3 style="font-size:17px;font-weight:800;">已匯入 / 雲端讀取的各組企劃清單</h3>
+              <p style="font-size:12.5px;color:#64748B;">一鍵載入任一組別進行編輯，或直接切換至專業企劃書頁面投影</p>
+            </div>
+            <span id="fw-imported-count" class="fw-badge fw-badge-slate">目前 0 組資料</span>
+          </div>
+          <div id="fw-imported-list" class="fw-grid-3">
+            <div style="grid-column:1/-1;text-align:center;padding:30px;background:#F8FAFC;border-radius:12px;border:1px dashed #CBD5E1;color:#94A3B8;font-size:13px;">
+              尚未讀取任何各組資料。請上傳 CSV 或點擊「讀取全班各組」。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 分頁四：專業企劃書生成 ================= -->
+      <section id="fw-tab-preview" class="fw-tab-pane fw-hidden fw-grid">
+        <div class="fw-card fw-no-print fw-between">
+          <div>
+            <h3 style="font-size:16px;font-weight:800;">專業企劃書即時預覽與離線出版</h3>
+            <p style="font-size:12.5px;color:#64748B;">已整合封面 LOGO、動態目錄、視覺化組織架構圖與預算表；下載之獨立 HTML 內嵌純原生 CSS，100% 離線可讀</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="fw-btn fw-btn-primary" onclick="window.print()">🖨️ 列印 / 另存 A4 PDF</button>
+            <button class="fw-btn fw-btn-amber" onclick="FestivalWorkshop.downloadStandaloneHTML()">📄 下載離線獨立 HTML</button>
+          </div>
+        </div>
+        <div id="fw-proposal-doc" class="fw-proposal-paper"></div>
+      </section>
+
+      <!-- ================= 分頁五：教師後台控制台 ================= -->
+      <section id="fw-tab-admin" class="fw-tab-pane fw-hidden fw-grid">
+        <div id="fw-admin-login-panel" class="fw-card" style="max-width:440px;margin:20px auto;width:100%;">
+          <span class="fw-badge fw-badge-indigo fw-mb-3">SHA-256 加密驗證</span>
+          <h3 style="font-size:19px;font-weight:900;margin-bottom:6px;">🔒 教師後台管理控制台</h3>
+          <p style="font-size:13px;color:#64748B;margin-bottom:16px;">登入後可動態調整 12 模組順序與顯隱、開關自動雲端同步、設定 GAS 雲端網址與匯出全站備份。</p>
+          <label class="fw-label">教師管理密碼（預設：admin）</label>
+          <input id="fw-admin-pwd" type="password" class="fw-input fw-mb-3" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter')FestivalWorkshop.adminLogin()" />
+          <button class="fw-btn fw-btn-primary" style="width:100%;" onclick="FestivalWorkshop.adminLogin()">登入教師後台</button>
+        </div>
+
+        <div id="fw-admin-console" class="fw-hidden fw-grid">
+          <div class="fw-card-dark fw-between">
+            <div>
+              <span class="fw-badge fw-badge-emerald">已通過 SHA-256 驗證</span>
+              <h3 style="font-size:19px;font-weight:900;margin-top:6px;">⚙️ 教師後台控制台（SiteConfig & 雲端架構管理）</h3>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="fw-btn fw-btn-sm fw-btn-amber" onclick="FestivalWorkshop.saveConfigToCloud()">☁️ 同步模組設定至雲端</button>
+              <button class="fw-btn fw-btn-sm fw-btn-ghost-dark" onclick="FestivalWorkshop.adminLogout()">登出後台</button>
+            </div>
+          </div>
+
+          <div class="fw-grid-2">
+            <div class="fw-card">
+              <div class="fw-between fw-mb-3">
+                <div>
+                  <h4 style="font-size:16px;font-weight:800;">📋 前台 12 模組排序與顯隱控制</h4>
+                  <p style="font-size:12px;color:#64748B;">即時控制工作坊側邊欄與企劃書輸出的模組順序與開放狀態</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+                <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.applyModulePreset('all')">全部開放</button>
+                <button class="fw-btn fw-btn-sm fw-btn-amber-soft" onclick="FestivalWorkshop.applyModulePreset('week1')">僅 Week 1 (01–07)</button>
+                <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.applyModulePreset('week2')">僅 Week 2 (08–12)</button>
+                <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.applyModulePreset('reset')">恢復預設排序</button>
+              </div>
+              <div id="fw-admin-module-list"></div>
+            </div>
+
+            <div class="fw-grid" style="align-content:start;">
+              <div class="fw-card">
+                <h4 style="font-size:16px;font-weight:800;margin-bottom:6px;">☁️ Google Apps Script (GAS) 與自動同步設定</h4>
+                <p style="font-size:12.5px;color:#64748B;margin-bottom:10px;">貼上部署完成的 Web App URL，學生端即可啟用 15 秒自動背景同步與 LOGO 雲端存檔。</p>
+                <label class="fw-label">GAS Web App URL</label>
+                <input id="fw-admin-gas-url" type="url" class="fw-input fw-mb-3" placeholder="https://script.google.com/macros/s/.../exec" oninput="FestivalWorkshop.saveGasUrl(this.value)" />
+
+                <div class="fw-admin-row" style="background:#F8FAFC;margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:13px;font-weight:800;">⚡ 自動雲端背景同步（15 秒防抖＋切換模組上傳）</div>
+                    <div style="font-size:11.5px;color:#64748B;">開啟後，學生填寫停止 15 秒或切換分頁／模組會自動存入試算表</div>
+                  </div>
+                  <button id="fw-admin-autosync-btn" class="fw-btn fw-btn-sm fw-btn-emerald" onclick="FestivalWorkshop.toggleAutoSync()">已開啟</button>
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="fw-btn fw-btn-sm fw-btn-indigo" onclick="FestivalWorkshop.syncConfigFromCloud()">🔄 從雲端載入設定</button>
+                  <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.toggleGasCode()">🔧 顯示 / 隱藏 GAS 腳本</button>
+                </div>
+                <div id="fw-gas-panel" class="fw-hidden fw-mt-3">
+                  <div class="fw-between fw-mb-3">
+                    <span style="font-size:12px;color:#475569;font-weight:700;">最新版 GAS 後端腳本（含併發鎖與 SiteConfig）</span>
+                    <button class="fw-btn fw-btn-sm fw-btn-amber" onclick="FestivalWorkshop.copyGasCode()">📋 複製腳本</button>
+                  </div>
+                  <pre id="fw-gas-code" class="fw-code-block"></pre>
+                </div>
+              </div>
+
+              <div class="fw-card">
+                <h4 style="font-size:16px;font-weight:800;margin-bottom:6px;">🔐 變更教師後台密碼（SHA-256）</h4>
+                <div style="display:flex;gap:8px;">
+                  <input id="fw-new-pwd" type="password" class="fw-input" placeholder="輸入新密碼（至少 4 碼）" />
+                  <button class="fw-btn fw-btn-primary" style="white-space:nowrap;" onclick="FestivalWorkshop.changeAdminPassword()">更新密碼</button>
+                </div>
+              </div>
+
+              <div class="fw-card">
+                <h4 style="font-size:16px;font-weight:800;margin-bottom:6px;">💾 全站 JSON 備份與還原</h4>
+                <p style="font-size:12.5px;color:#64748B;margin-bottom:12px;">匯出包含模組排序設定（SiteConfig）與當前企劃內容的完整 JSON 檔案。</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="fw-btn fw-btn-sm fw-btn-emerald" onclick="FestivalWorkshop.exportBackupJSON()">⬇️ 匯出 JSON 備份</button>
+                  <label class="fw-btn fw-btn-sm fw-btn-outline" style="cursor:pointer;">
+                    📤 匯入 JSON 還原
+                    <input type="file" accept=".json,application/json" class="fw-hidden" onchange="FestivalWorkshop.importBackupJSON(event)" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="fw-footer fw-no-print">
+    大型展演藝術節活動企劃書實作工作坊（純原生 Scoped CSS 全端單檔架構 v3.1）© 2026
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* -------------------------------------------------------------------------
+     1. 常數設定、預設雜湊 (admin) 與資料模型
+     ------------------------------------------------------------------------- */
+  const STORAGE_STATE_KEY = 'fw_workshop_state_v3';
+  const STORAGE_CONFIG_KEY = 'fw_workshop_siteconfig_v3';
+  const STORAGE_GAS_KEY = 'fw_workshop_gas_url_v3';
+  const SESSION_ADMIN_KEY = 'fw_workshop_admin_authed_v3';
+  const DEFAULT_ADMIN_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
+  const AUTO_SYNC_DEBOUNCE_MS = 15000;
+
+  const CSV_HEADERS = [
+    '組別識別ID','更新時間','組別編號','組員名單','審核狀態',
+    '01_活動名稱與副標','01_活動Slogan與視覺概念','01_LOGO雲端連結','01_LOGO排版樣式',
+    '02_企劃緣起與背景','03_質化目標與文化價值','03_量化KPI指標','04_目標受眾TA輪廓',
+    '05_活動基本資訊','06_三大核心亮點','06_節目流程表Rundown',
+    '07_行銷宣傳與OMO策略','08_場地動線與軟硬體AV需求',
+    '09_團隊組織分工JSON','10_執行進度與籌備時程','11_經費預算明細與預備金',
+    '12_風險評估與應變計畫','22_原始結構JSON'
+  ];
+
+  const BUDGET_CATEGORIES = ['節目製作', '硬體設備', '行銷宣傳', '場地保險', '人事雜支'];
+  const ORG_DIVISIONS = ['總籌決策組', '節目與技術組', '行銷與視覺組', '行政與財務組', '前場與現場營運組'];
+
+  const ROLE_ENCYCLOPEDIA = [
+    { id:'ep', division:'總籌決策組', title:'總製作人 / 總召', core:true, summary:'專案最高負責人，掌握策展核心願景、預算總控、對外談判與最終決策權。', prepTasks:'確立策展主題、審核總預算、主導補助申請與贊助提案、召開進度會議。', showTasks:'坐鎮現場指揮中心、接待重要長官與贊助商、重大突發狀況（如雨備）最終裁決。', interface:'對外：主辦/指導單位、贊助商；對內：各組組長與執行製作。' },
+    { id:'pm', division:'總籌決策組', title:'執行製作 / 副召', core:true, summary:'專案推進引擎，負責跨組進度追蹤、時程控管與排除各組執行障礙。', prepTasks:'編製籌備時程表、追蹤里程碑、彙整企劃書與協調場勘。', showTasks:'巡場確認各區定位、協助總召調度支援、掌握進撤場時間點。', interface:'總召與各執行組之間的單一協調樞紐。' },
+    { id:'prog', division:'節目與技術組', title:'節目統籌', core:true, summary:'負責演出卡司邀約、跨界節目編排與演出合約／技術需求對接。', prepTasks:'洽談演出團隊、收集 Tech Rider、編排節目單與換場串場。', showTasks:'確認藝人報到與彩排進度、處理演出方臨時需求、與舞監對接上台順序。', interface:'演出團隊經紀人、舞台監督（SM）、硬體技術統籌（TD）。' },
+    { id:'sm', division:'節目與技術組', title:'舞台監督（SM）', core:true, summary:'演出現場舞台最高指揮官，精準掌控彩排、Cue 點與換場節奏。', prepTasks:'整合 Rundown 與燈光音響視訊 Cue 表、主持技術協調會。', showTasks:'透過對講機下達所有燈光、音響、視訊與上下台指令，確保安全與零冷場。', interface:'總召（開演後接管舞台指揮權）、TD、主持人、前場經理（FOH）。' },
+    { id:'td', division:'節目與技術組', title:'硬體技術統籌（TD）', core:true, summary:'統籌舞台結構、燈光、音響（PA）、LED 視訊、發電機電力與結構安全。', prepTasks:'繪製舞台平面與電力圖、硬體比價發包、審核各團技術需求。', showTasks:'督導進場搭設（Load-in）與撤場（Load-out）、監控電力負荷與異常排除。', interface:'硬體工程廠商、舞台監督（SM）、場地管理單位。' },
+    { id:'mkt', division:'行銷與視覺組', title:'行銷公關長', core:true, summary:'策劃宣傳波段、媒體公關操作、KOL 合作與現場 OMO 互動擴散。', prepTasks:'制定四階段行銷計畫、撰寫新聞稿、洽談媒體專訪與廣告投放。', showTasks:'媒體與 KOL 現場接待、安排聯訪、監控社群即時聲量。', interface:'新聞媒體、KOL、贊助商公關、視覺設計組。' },
+    { id:'vis', division:'行銷與視覺組', title:'視覺與主視覺設計', core:false, summary:'打造藝術節品牌識別（LOGO、主視覺）及所有線上線下延伸物設計。', prepTasks:'設計 LOGO、海報、手冊、舞台背板、場地指標（Signage）與識別證。', showTasks:'確認現場輸出物品質與懸掛位置、支援社群快報圖卡微調。', interface:'印刷輸出廠商、行銷公關長、場地營運組。' },
+    { id:'soc', division:'行銷與視覺組', title:'社群與影像紀錄', core:false, summary:'經營官方社群並統籌平面攝影、動態紀錄片（Aftermovie）與直播。', prepTasks:'排定貼文行事曆、規劃拍攝清單（Shot List）與直播網路測試。', showTasks:'即時發佈限時動態、引導攝影捕捉關鍵畫面、控管直播訊號。', interface:'攝影團隊、直播技術人員、行銷公關長。' },
+    { id:'fin', division:'行政與財務組', title:'財務與核銷專員', core:true, summary:'掌管現金流、預算執行追蹤、單據核銷與稅務合規（含二代健保）。', prepTasks:'建立預算明細表、審核報價單與合約付款條件、準備零用金。', showTasks:'管理現場市集／票務現金流、發放工讀生與演出人員簽收單據。', interface:'總召、各組採購窗口、財務單位。' },
+    { id:'adm', division:'行政與財務組', title:'行政總務與法務授權', core:false, summary:'處理場地借用公文、公共意外險投保、MUST 音樂公播權與後勤。', prepTasks:'申辦場地許可與噪音／路權申請、投保意外險、辦理公播權與餐飲物資。', showTasks:'發放工作人員餐飲、管理對講機借還、保管保險單與公文備查。', interface:'公部門承辦、保險業務、場地管理方。' },
+    { id:'foh', division:'前場與現場營運組', title:'前場經理（FOH）', core:true, summary:'觀眾區域最高負責人，負責報到驗票、人流管制、無障礙服務與疏導。', prepTasks:'規劃入場／排隊／無障礙動線圖、培訓志工、設定容留人數上限。', showTasks:'與舞監確認開放進場時機、監控人流密度、處理客訴與散場引導。', interface:'舞台監督（SM）、服務台志工、保全與交通引導。' },
+    { id:'vip', division:'前場與現場營運組', title:'貴賓與藝人接待組', core:false, summary:'提供長官、贊助商 VIP 與演出藝術家細緻接待、動線與後台管理。', prepTasks:'確認 VIP 名單與席次表、籌備後台休息室餐飲與接駁車。', showTasks:'VIP 專屬報到帶位、引導致詞、維護後台演職人員動線安全與隱私。', interface:'總召、行銷公關長、節目統籌。' },
+    { id:'sec', division:'前場與現場營運組', title:'場務機動與安全救護組', core:false, summary:'負責現場安全維護、醫護站運作、環境清潔與突發危機第一線支援。', prepTasks:'聯繫護理師與救護車待命、規劃逃生通道、安排清運與流動廁所。', showTasks:'定點巡邏防推擠、協助中暑受傷就醫、雨備啟動時快速搬運與發雨衣。', interface:'前場經理（FOH）、警消醫護、清潔保全廠商。' }
+  ];
+
+  const MODULES_META = [
+    { id:'m01', num:'01', cat:1, title:'封面與視覺概念', questions:['如果只有 5 秒鐘吸引路人目光，最核心的「一句話 Slogan」是什麼？','活動 LOGO 是否具備高辨識度，能在海報與社群頭像清晰呈現？'], tip:'善用「黃金前三頁原則」：上傳專屬活動 LOGO（系統自動壓縮優化）並設定封面排版，讓評審翻開第一頁即感受專業品牌力。' },
+    { id:'m02', num:'02', cat:1, title:'企劃緣起與背景', questions:['為什麼「今年」非辦這場藝術節不可？與地方文化或趨勢有何連結？','現有同類型藝文活動有什麼缺口或痛點，是我們可以突破的？'], tip:'結合具體數據、城市夜間經濟需求或年輕世代體驗趨勢，讓提案具備「不可替代性」。' },
+    { id:'m03', num:'03', cat:1, title:'活動目標與 KPI', questions:['希望觀眾帶走什麼樣的「品牌印象」或「文化感動」（質化）？','如何用具體數字向主辦方或贊助商證明成功（量化）？'], tip:'量化 KPI 必須具體可衡量，例如：現場 12,000 人次、社群觸及 80 萬次、新聞露出 18 則。' },
+    { id:'m04', num:'04', cat:1, title:'目標受眾（TA）', questions:['核心買單族群的年齡、生活型態與週末習慣是什麼？','如何透過親子友善或跨界合作吸引次要受眾？'], tip:'TA 越精準，節目編排與行銷預算越不浪費。切忌寫成「0 到 99 歲男女老少皆宜」。' },
+    { id:'m05', num:'05', cat:2, title:'活動基本資訊', questions:['日期是否避開連假返鄉潮、大型競品或梅雨颱風高風險期？','主場地交通如何？遇大雨時的雨天備案場地在哪裡？'], tip:'大型戶外展演務必一開始就確認「雨天備案場地」與指導／主辦／協辦單位的權責架構。' },
+    { id:'m06', num:'06', cat:2, title:'核心亮點與節目流程', questions:['讓觀眾願意拍照打卡或專程前來的三大記憶點（Hook）是什麼？','兩組表演之間的換場時間（Changeover）需幾分鐘？如何不冷場？'], tip:'Rundown 是舞台監督的聖經，務必將觀眾入場、主持人串場、換場與散場疏導都納入時間軸。' },
+    { id:'m07', num:'07', cat:2, title:'行銷宣傳與公關策略', questions:['如何依序透過「前導 → 爆發 → 現場 → 長尾」堆疊聲量？','要找哪類 KOL、藝文媒體或在地商圈進行 OMO 串聯？'], tip:'設計「打卡換限量周邊」或「互動光影牆」，能讓現場觀眾免費幫你做二次社群傳播。' },
+    { id:'m08', num:'08', cat:3, title:'場地規劃與軟硬體需求', questions:['觀眾報到、排隊、VIP 與無障礙坡道是否互不干擾且遠離逃生口？','燈光、音響、LED 視訊與發電機電力、網路專線規格是否盤點？'], tip:'演職人員後台到上台路徑必須與觀眾分流！戶外演出務必確認靜音發電機油資與獨立直播網路。' },
+    { id:'m09', num:'09', cat:3, title:'團隊組織', questions:['開演後「總召」與「舞台監督（SM）」的現場指揮權如何交接？','前場經理（FOH）與舞監之間最關鍵的溝通節點有哪些？'], tip:'先透過職位百科認識 13 種專業職能，再依本組人數合併兼任，確保「總召、舞監、前場、財務」皆有明確負責人。' },
+    { id:'m10', num:'10', cat:3, title:'執行進度與籌備時程', questions:['籌備啟動、宣傳、進場彩排到撤場結案，最不能延誤的里程碑為何？','進場（Load-in）與撤場（Load-out）是否預留足夠緩衝？'], tip:'建議採「D-60、D-30、D-14、D-1、D-0、D+7」倒推法規劃，明確指定負責組別。' },
+    { id:'m11', num:'11', cat:3, title:'經費預算表', questions:['是否漏列保險、MUST 音樂公播權、垃圾清運、工作人員餐費？','總預算保留多少比例（建議 5%~10%）作為不可抗力預備金？'], tip:'新手常漏列公共意外險、MUST 公播權、二代健保補充保費與場地復原費。善用下方計算器核對佔比！' },
+    { id:'m12', num:'12', cat:3, title:'風險評估與應變計畫', questions:['若遇暴雨、強風或舞台跳電，啟動 Plan B 的決策點與流程為何？','若壓軸藝人缺席或觀眾中暑推擠，現場如何處置？'], tip:'把「最壞情況」與具體解法寫進企劃書，能大幅提升公部門與贊助商的信任感。' }
+  ];
+
+  const DEMO_LOGO_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">' +
+    '<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1E293B"/></linearGradient>' +
+    '<linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs>' +
+    '<rect width="240" height="240" rx="48" fill="url(#bg)"/>' +
+    '<circle cx="120" cy="96" r="46" fill="none" stroke="url(#g)" stroke-width="5"/>' +
+    '<circle cx="120" cy="96" r="24" fill="url(#g)" opacity="0.9"/>' +
+    '<path d="M40 132 Q80 112 120 132 T200 132" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M52 150 Q86 135 120 150 T188 150" fill="none" stroke="#FBBF24" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>' +
+    '<text x="120" y="186" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="18" font-weight="900" letter-spacing="4">TAMSUI LIGHT</text>' +
+    '<text x="120" y="208" text-anchor="middle" fill="#FBBF24" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="3">2026 ARTS FESTIVAL</text></svg>'
+  );
+
+  function genGroupId() {
+    return 'GRP-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  }
+
+  function getDefaultSiteConfig() {
+    return {
+      adminHash: DEFAULT_ADMIN_HASH,
+      autoSyncEnabled: true,
+      modules: MODULES_META.map((m, idx) => ({ id: m.id, order: idx + 1, visible: true }))
+    };
+  }
+
+  function getEmptyState() {
+    return {
+      meta: { groupId: genGroupId(), group: '', members: '', status: '草稿', updatedAt: '' },
+      m01: { title: '', subtitle: '', slogan: '', visual: '', logoBase64: '', logoFileName: '', logoMimeType: '', logoDriveUrl: '', logoViewUrl: '', logoPlacement: 'center_badge' },
+      m02: { background: '', painPoint: '' },
+      m03: { qualitative: '', kpiVisitors: '', kpiMedia: '', kpiSatisfaction: '', kpiOther: '' },
+      m04: { primaryTA: '', secondaryTA: '' },
+      m05: { datetime: '', venue: '', backupVenue: '', organizers: '' },
+      m06: { hook1: '', hook2: '', hook3: '', rundown: [{ time: '16:30 - 17:00', program: '觀眾入場與報到', unit: '前場營運組', note: '確認無障礙動線與手環核銷' }] },
+      m07: { preheat: '', launch: '', onsite: '', longtail: '', kolMedia: '' },
+      m08: { layout: '', avSpec: '', powerNet: '' },
+      m09: { orgRoles: [{ division: '總籌決策組', title: '總製作人 / 總召', assignee: '', summary: '專案最高負責人，掌握策展願景與最終決策權', prepTasks: '確立主題、審核預算、對外提案', showTasks: '指揮中心統籌、雨備最終裁決' }] },
+      m10: { milestones: [
+        { phase: 'D-60 籌備啟動', task: '完成企劃書定稿、場地借用申請與演出卡司邀約', owner: '總籌決策組 / 節目組' },
+        { phase: 'D-30 宣傳造勢', task: '主視覺與 LOGO 定案、啟動前導宣傳與硬體場勘', owner: '行銷組 / 技術組' },
+        { phase: 'D-1 進場彩排', task: '舞台硬體搭設（Load-in）、燈光音響測試與總彩排', owner: '舞台監督 / TD' }
+      ]},
+      m11: { contingencyRate: 10, items: [
+        { category: '節目製作', name: '主舞台壓軸演出團隊費', price: 150000, qty: 1 },
+        { category: '場地保險', name: '公共意外責任險與 MUST 音樂公播權', price: 35000, qty: 1 }
+      ]},
+      m12: { weatherPlan: '', safetyMedical: '', techTalentPlanB: '' }
+    };
+  }
+
+  function getDemoState() {
+    const names = ['陳策展', '林執製', '張節目', '王舞監', '李技術', '周行銷', '吳財務', '蔡前場'];
+    return {
+      meta: { groupId: 'GRP-DEMO-2026', group: '示範組（第一組）', members: names.join('、'), status: '已確認定稿', updatedAt: new Date().toLocaleString('zh-TW', { hour12: false }) },
+      m01: {
+        title: '2026 淡水河畔跨界光影藝術節', subtitle: '潮汐・光影・當代聲景的跨時空對話', slogan: '讓百年河岸，在光影與樂音中重新呼吸',
+        visual: '以「深靛藍夜空、琥珀金夕陽餘暉、水波折射光線」為核心色調，結合淡水紅毛城剪影與幾何雷射線條，呈現歷史底蘊與科技交融的沉浸式氛圍。',
+        logoBase64: DEMO_LOGO_SVG, logoFileName: 'tamsui_light_2026.svg', logoMimeType: 'image/svg+xml', logoDriveUrl: '', logoViewUrl: '', logoPlacement: 'center_and_header'
+      },
+      m02: {
+        background: '民眾對「戶外沉浸式夜間經濟」與「在地文化深度體驗」需求大幅攀升。淡水擁有河岸夕陽與古蹟，但觀光多集中於日間，缺乏具代表性的夜間展演品牌。',
+        painPoint: '傳統地方藝術節常面臨「觀眾拍完照就走」的痛點。本屆透過「科技光影 × 獨立音樂 × 現代舞」跨界共創，將河岸轉化為無牆美術館，帶動夜間停留與商圈消費。'
+      },
+      m03: {
+        qualitative: '建立北台灣指標性水岸跨界藝術節品牌，深化在地文化認同，促成 3 組以上新銳視覺藝術家與音樂人共創。',
+        kpiVisitors: '兩日現場參與 12,000 人次、線上同步直播 25,000 人次',
+        kpiMedia: '主流藝文媒體報導 18 則以上、社群標籤貼文突破 3,500 篇、總觸及 80 萬次',
+        kpiSatisfaction: '現場問卷滿意度達 90% 以上、周邊商圈夜間營收提升 25%',
+        kpiOther: '媒合 4 家以上品牌贊助商，回收 2,000 份精準受眾名單'
+      },
+      m04: {
+        primaryTA: '22–38 歲雙北都會青壯年、文青與藝文展演愛好者（喜愛獨立音樂、攝影打卡、質感市集與週末微旅行）。',
+        secondaryTA: '35–50 歲重視美感教育的親子家庭、淡水在地居民與藝術設計科系學生。'
+      },
+      m05: {
+        datetime: '2026 年 10 月 17 日（六）至 10 月 18 日（日）15:30 – 21:30',
+        venue: '新北市淡水海關碼頭園區及金色水岸廣場',
+        backupVenue: '淡水海關碼頭 B、C 棟室內展演倉庫（豪雨時縮編移至室內分流入場）',
+        organizers: '指導：新北市政府文化局｜主辦：淡水河畔藝術節籌備委員會｜協辦：淡水古蹟博物館、淡水商圈協會'
+      },
+      m06: {
+        hook1: '【巨型水幕雷射光雕秀】每晚整點於河面投影 20 公尺動態水幕，演繹淡水百年開港歷史。',
+        hook2: '【跨界沈浸式主舞台】金曲獨立樂團與現代舞團共演，搭配即時動態捕捉（MoCap）互動投影。',
+        hook3: '【河畔聲景互動裝置與微醺市集】5 座觸控發聲光影裝置，串聯 30 家在地精釀與職人市集。',
+        rundown: [
+          { time: '15:30 - 16:30', program: '河畔微醺市集開張 & 光影裝置體驗', unit: '前場營運組 / 市集組', note: '確認電力負荷與無障礙動線' },
+          { time: '16:30 - 17:15', program: '夕陽暖場：淡水在地民謠二重奏', unit: '節目組 / 音響團隊', note: '自然光線轉暗，主舞台燈光微調' },
+          { time: '17:15 - 17:30', program: '【換場】樂器撤換與主持人互動抽獎', unit: '舞台監督 / 主持人', note: '換場 15 分鐘，螢幕播放策展 VCR' },
+          { time: '17:30 - 18:15', program: '開幕儀式暨「百年潮汐」水幕光雕首映', unit: '長官貴賓 / 視訊團隊', note: 'VIP 引導至前排，開啟線上直播' },
+          { time: '18:15 - 19:30', program: '跨界主題秀：獨立樂團 × 現代舞團', unit: '主舞台演出團隊', note: '動態捕捉系統同步，嚴格對 Cue' },
+          { time: '19:30 - 21:00', program: '壓軸電子聲景 DJ Set & 自由互動', unit: '壓軸藝人 / 機動組', note: '20:50 啟動散場引導與捷運提示' }
+        ]
+      },
+      m07: {
+        preheat: '【活動前 6 週】釋出 30 秒夕陽光影測試前導片，啟動早鳥限定周邊預購與社群抽獎。',
+        launch: '【活動前 3 週】舉辦媒體記者會公布卡司與 3D 光雕圖，投放雙北捷運燈箱與 Meta/IG 廣告。',
+        onsite: '【活動當日】設置光影打卡牆，上傳限動標記官方帳號換夜光手環與商圈折價券；同步直播。',
+        longtail: '【活動後 2 週】釋出 3 分鐘 Aftermovie 紀錄片與結案新聞稿，透過問卷 Email 維繫名單。',
+        kolMedia: '合作 8 位藝文／攝影 KOL 搶先開箱，並與《Shopping Design》、《La Vie》深度專訪合作。'
+      },
+      m08: {
+        layout: '劃分五大區：主舞台觀眾席（容納 2,500 人，留中央緊急通道）、水岸裝置區、微醺市集區、服務台與醫護站、VIP 與無障礙觀賞平台。',
+        avSpec: '線陣列（Line Array）音響系統、12m × 5m P3.9 戶外高亮度 LED 螢幕、20 台電腦光束燈及戶外高功率雷射投影機。',
+        powerNet: '兩台 150kVA 靜音型發電機（主舞台與市集獨立供電，含防雨罩），申請 100M/100M 獨立光纖專線供直播與刷卡使用。'
+      },
+      m09: {
+        orgRoles: ROLE_ENCYCLOPEDIA.filter(r => r.core).map((r, i) => ({
+          division: r.division, title: r.title, assignee: names[i] || '待指派',
+          summary: r.summary, prepTasks: r.prepTasks, showTasks: r.showTasks
+        }))
+      },
+      m10: {
+        milestones: [
+          { phase: 'D-90 企劃核定', task: '企劃書定案、場地借用核准與公部門補助簽約', owner: '總製作人 / 執行製作' },
+          { phase: 'D-60 卡司招商', task: '演出簽約、收集 Tech Rider、完成 30 家市集招商', owner: '節目統籌 / 前場經理' },
+          { phase: 'D-45 視覺宣傳', task: 'LOGO 與主視覺定案、釋出前導片並啟動數位廣告', owner: '行銷公關長 / 視覺設計' },
+          { phase: 'D-14 技術協調', task: '全體技術協調會、確認意外險與 MUST 公播權核准', owner: '舞台監督 / 財務行政' },
+          { phase: 'D-1 進場總彩', task: '硬體進場搭設、水幕投影對位與全場總彩排', owner: '硬體技術統籌 / 舞監' },
+          { phase: 'D+7 結案核銷', task: '場地復原點交、經費核銷並發布 Aftermovie', owner: '財務專員 / 行銷公關長' }
+        ]
+      },
+      m11: {
+        contingencyRate: 10,
+        items: [
+          { category: '節目製作', name: '跨界主舞台演出團隊與舞團製作費', price: 320000, qty: 1 },
+          { category: '節目製作', name: '水幕光雕設計與互動光影裝置創作費', price: 280000, qty: 1 },
+          { category: '硬體設備', name: '主舞台結構、燈光音響 LED 與靜音發電機（兩日）', price: 350000, qty: 1 },
+          { category: '行銷宣傳', name: '主視覺設計、數位廣告投放、KOL 與紀錄片拍攝', price: 180000, qty: 1 },
+          { category: '場地保險', name: '公共意外責任險與 MUST 音樂公播權', price: 45000, qty: 1 },
+          { category: '場地保險', name: '場地復原、流動廁所租賃與大型垃圾清運', price: 55000, qty: 1 },
+          { category: '人事雜支', name: '工讀費、工作餐費、對講機與臨時網路專線', price: 70000, qty: 1 }
+        ]
+      },
+      m12: {
+        weatherPlan: '每日 10:00 依氣象署預報決策：陣雨發放輕便雨衣並加強硬體防雨帆布；豪雨或陸上颱風警報則啟動 Plan B 移至室內倉庫並提前 4 小時公告。',
+        safetyMedical: '配置 2 名專業護理師與救護站，與淡水馬偕醫院建立緊急後送通道；廣場達容留上限 80% 時啟動單向分流管制。',
+        techTalentPlanB: '主控台配置 UPS 與備用發電機；若主演出團隊缺席，由暖場樂團延長演出並加開水幕光雕場次確保不冷場。'
+      }
+    };
+  }
+
+  /* -------------------------------------------------------------------------
+     2. 執行期狀態變數與自動同步追蹤器
+     ------------------------------------------------------------------------- */
+  let state = getEmptyState();
+  let siteConfig = getDefaultSiteConfig();
+  let activeModuleId = 'm01';
+  let importedGroups = [];
+  let divisionFilter = '全部';
+  let selectedRoleId = ROLE_ENCYCLOPEDIA[0].id;
+  let timerSec = 900, timerInit = 900, timerInt = null;
+
+  // 新增：存檔與雲端同步即時狀態
+  let editRevision = 0;
+  let localSaveOk = true;
+  let lastLocalSaveTime = '';
+  let lastCloudSyncTime = '';
+  let hasUnsyncedChanges = false;
+  let isCloudSyncing = false;
+  let cloudSyncFailed = false;
+  let autoSyncTimer = null;
+
+  /* -------------------------------------------------------------------------
+     3. 安全工具函式（XSS、協定驗證、SHA-256、時間格式化）
+     ------------------------------------------------------------------------- */
+  function escHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escAttr(str) {
+    return escHtml(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function safeUrl(url) {
+    const s = String(url || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|svg\+xml);/i.test(s)) return s;
+    return '';
+  }
+  function formatClock(d = new Date()) {
+    return d.toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function getGasUrl() {
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycby7FQSWk1TZcw24ttPLqOULbIFIZxSfC6uCfzJu3uRpiL23FgOB-Fsh0vZ1kQcIx-5l/exec';
+  return (localStorage.getItem(STORAGE_GAS_KEY) || DEFAULT_GAS_URL).trim();
+}
+
+  async function sha256Hex(text) {
+    const data = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function showToast(msg, type = 'info') {
+    const wrap = document.getElementById('fw-toast-wrap');
+    if (!wrap) return;
+    const bgMap = { success: '#059669', warning: '#D97706', error: '#DC2626', info: '#0F172A' };
+    const el = document.createElement('div');
+    el.className = 'fw-toast';
+    el.style.background = bgMap[type] || bgMap.info;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      setTimeout(() => el.remove(), 260);
+    }, 3500);
+  }
+
+  function showConfirm(title, msg, onOk) {
+    const modal = document.getElementById('fw-confirm-modal');
+    document.getElementById('fw-modal-title').textContent = title;
+    document.getElementById('fw-modal-msg').textContent = msg;
+    modal.classList.remove('fw-hidden');
+    const close = () => modal.classList.add('fw-hidden');
+    document.getElementById('fw-modal-cancel').onclick = close;
+    document.getElementById('fw-modal-ok').onclick = () => { close(); onOk(); };
+  }
+
+  /* -------------------------------------------------------------------------
+     4. 本機暫存、即時狀態顯示、自動背景同步與關閉分頁警告
+     ------------------------------------------------------------------------- */
+  function updateSaveStatusUI() {
+    const topLocal = document.getElementById('fw-top-local-status');
+    const topCloud = document.getElementById('fw-top-cloud-status');
+    const topAction = document.getElementById('fw-top-sync-action');
+    const bottomEl = document.getElementById('fw-bottom-save-status');
+    const gasUrl = getGasUrl();
+
+    let localHtml = '';
+    let bottomLocalTxt = '';
+    if (!localSaveOk) {
+      localHtml = '<span class="fw-dot fw-dot-err"></span><span style="color:#FCA5A5;font-weight:700;">本機暫存失敗（空間不足）</span>';
+      bottomLocalTxt = '🔴 本機暫存失敗';
+    } else if (lastLocalSaveTime) {
+      localHtml = `<span class="fw-dot fw-dot-ok"></span>本機已暫存 <strong style="color:#FFF;font-family:monospace;">${lastLocalSaveTime}</strong>`;
+      bottomLocalTxt = `🟢 本機已暫存 ${lastLocalSaveTime}`;
+    } else {
+      localHtml = '<span class="fw-dot fw-dot-idle"></span>本機暫存待命中';
+      bottomLocalTxt = '⚪ 尚未編輯';
+    }
+
+    let cloudHtml = '';
+    let actionHtml = '';
+    let bottomCloudTxt = '';
+
+    if (!gasUrl) {
+      if (hasUnsyncedChanges) {
+        cloudHtml = '<span class="fw-dot fw-dot-warn"></span>離線模式（有未匯出變更，建議下載 CSV 備份）';
+        actionHtml = '<button class="fw-sync-link" onclick="FestivalWorkshop.exportCSV()">⬇️ 下載 CSV 備份</button>';
+        bottomCloudTxt = '💾 離線模式（未下載 CSV）';
+      } else {
+        cloudHtml = '<span class="fw-dot fw-dot-idle"></span>離線模式（僅本機暫存）';
+        bottomCloudTxt = '💾 離線模式';
+      }
+    } else if (isCloudSyncing) {
+      cloudHtml = '<span class="fw-dot fw-dot-warn"></span><span style="color:#FDE68A;font-weight:700;">☁️ 雲端背景同步中...</span>';
+      bottomCloudTxt = '🔄 雲端同步中...';
+    } else if (cloudSyncFailed) {
+      cloudHtml = '<span class="fw-dot fw-dot-err"></span><span style="color:#FCA5A5;font-weight:700;">⚠️ 雲端同步失敗（本機已保留）</span>';
+      actionHtml = '<button class="fw-sync-link" onclick="FestivalWorkshop.syncToCloudNow(false)">🔄 立即重試</button>';
+      bottomCloudTxt = '⚠️ 雲端同步失敗';
+    } else if (hasUnsyncedChanges) {
+      const autoHint = siteConfig.autoSyncEnabled ? '停止輸入 15 秒或切換模組自動上傳' : '自動同步已關閉，請手動上傳';
+      cloudHtml = `<span class="fw-dot fw-dot-warn"></span><span style="color:#FDE68A;">⏳ 有未同步變更（${autoHint}）</span>`;
+      actionHtml = '<button class="fw-sync-link" onclick="FestivalWorkshop.syncToCloudNow(false)">☁️ 立即同步</button>';
+      bottomCloudTxt = '⏳ 待同步雲端';
+    } else if (lastCloudSyncTime) {
+      cloudHtml = `<span class="fw-dot fw-dot-ok"></span>☁️ 雲端已同步 <strong style="color:#6EE7B7;font-family:monospace;">${lastCloudSyncTime}</strong>`;
+      bottomCloudTxt = `☁️ 雲端已同步 ${lastCloudSyncTime}`;
+    } else {
+      cloudHtml = '<span class="fw-dot fw-dot-ok"></span>☁️ 雲端已連線（尚無新變更）';
+      bottomCloudTxt = '☁️ 雲端已連線';
+    }
+
+    if (topLocal) topLocal.innerHTML = localHtml;
+    if (topCloud) topCloud.innerHTML = cloudHtml;
+    if (topAction) topAction.innerHTML = actionHtml;
+    if (bottomEl) bottomEl.textContent = `${bottomLocalTxt} ｜ ${bottomCloudTxt}`;
+  }
+
+  function scheduleAutoCloudSync() {
+    clearTimeout(autoSyncTimer);
+    if (!siteConfig.autoSyncEnabled || !getGasUrl() || !hasUnsyncedChanges) return;
+    autoSyncTimer = setTimeout(() => {
+      syncToCloudSilent(false);
+    }, AUTO_SYNC_DEBOUNCE_MS);
+  }
+
+  async function syncToCloudSilent(useKeepalive = false) {
+    const url = getGasUrl();
+    if (!url || isCloudSyncing || !hasUnsyncedChanges) return;
+
+    clearTimeout(autoSyncTimer);
+    const sentRevision = editRevision;
+    const payloadStr = JSON.stringify({ action: 'saveProposal', row: stateToRowArray(state) });
+
+    isCloudSyncing = true;
+    cloudSyncFailed = false;
+    updateSaveStatusUI();
+
+    try {
+      const fetchOpts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payloadStr
+      };
+      // keepalive 限制 64KB，超過則改用標準 fetch
+      if (useKeepalive && payloadStr.length < 60000) fetchOpts.keepalive = true;
+
+      const res = await fetch(url, fetchOpts);
+      const json = await res.json();
+      if (json.status === 'ok') {
+        lastCloudSyncTime = formatClock();
+        cloudSyncFailed = false;
+        if (editRevision === sentRevision) {
+          hasUnsyncedChanges = false;
+        } else {
+          // 上傳途中學生又繼續輸入，排程下一次同步
+          hasUnsyncedChanges = true;
+          scheduleAutoCloudSync();
+        }
+      } else {
+        throw new Error(json.message || 'GAS error');
+      }
+    } catch (e) {
+      cloudSyncFailed = true;
+    } finally {
+      isCloudSyncing = false;
+      updateSaveStatusUI();
+    }
+  }
+
+  function triggerImmediateSyncIfDirty() {
+    if (siteConfig.autoSyncEnabled && getGasUrl() && hasUnsyncedChanges && !isCloudSyncing) {
+      syncToCloudSilent(false);
+    }
+  }
+
+  function saveState(markDirty = true) {
+    const now = new Date();
+    state.meta.updatedAt = now.toLocaleString('zh-TW', { hour12: false });
+    try {
+      localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
+      localSaveOk = true;
+      lastLocalSaveTime = formatClock(now);
+    } catch (e) {
+      localSaveOk = false;
+      showToast('⚠️ 本機暫存空間不足（可能因圖片過大），請先匯出 CSV 或上傳雲端備份！', 'warning');
+    }
+
+    if (markDirty) {
+      editRevision++;
+      hasUnsyncedChanges = true;
+      cloudSyncFailed = false;
+      scheduleAutoCloudSync();
+    }
+
+    updateSaveStatusUI();
+    updateProgress();
+    renderModuleSidebar();
+  }
+
+  // 關閉或重新整理分頁前的未存檔／未同步警告
+  window.addEventListener('beforeunload', function (e) {
+    if (!localSaveOk || hasUnsyncedChanges) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+
+  // 切換視窗或背景化時（如 iPad 切 App），若開啟自動同步則嘗試背景送出
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden' && siteConfig.autoSyncEnabled && getGasUrl() && hasUnsyncedChanges) {
+      syncToCloudSilent(true);
+    }
+  });
+
+  function loadLocalData() {
+    try {
+      const rawCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
+      if (rawCfg) {
+        const parsedCfg = JSON.parse(rawCfg);
+        if (parsedCfg && Array.isArray(parsedCfg.modules) && parsedCfg.modules.length === MODULES_META.length) {
+          siteConfig = {
+            adminHash: parsedCfg.adminHash || DEFAULT_ADMIN_HASH,
+            autoSyncEnabled: parsedCfg.autoSyncEnabled !== false,
+            modules: parsedCfg.modules
+          };
+        }
+      }
+    } catch (e) { siteConfig = getDefaultSiteConfig(); }
+
+    try {
+      const rawSt = localStorage.getItem(STORAGE_STATE_KEY);
+      if (rawSt) {
+        const parsed = JSON.parse(rawSt);
+        const empty = getEmptyState();
+        state = {
+          ...empty, ...parsed,
+          meta: { ...empty.meta, ...(parsed.meta || {}), groupId: (parsed.meta && parsed.meta.groupId) || genGroupId() },
+          m01: { ...empty.m01, ...(parsed.m01 || {}) },
+          m09: { ...empty.m09, ...(parsed.m09 || {}) },
+          m10: { ...empty.m10, ...(parsed.m10 || {}) },
+          m11: { ...empty.m11, ...(parsed.m11 || {}) }
+        };
+        if (state.meta.updatedAt) {
+          const parts = state.meta.updatedAt.split(' ');
+          lastLocalSaveTime = parts[parts.length - 1] || state.meta.updatedAt;
+        }
+      }
+    } catch (e) { state = getEmptyState(); }
+  }
+
+  function saveSiteConfig() {
+    try { localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(siteConfig)); } catch (e) {}
+    const vis = getVisibleOrderedModules();
+    if (vis.length > 0 && !vis.some(m => m.id === activeModuleId)) activeModuleId = vis[0].id;
+    renderModuleSidebar();
+    renderCurrentModule();
+    updateProgress();
+    renderAdminModuleList();
+    updateAdminAutoSyncBtn();
+    updateSaveStatusUI();
+  }
+
+  function getOrderedConfigModules() {
+    return [...siteConfig.modules].sort((a, b) => a.order - b.order);
+  }
+
+  function getVisibleOrderedModules() {
+    return getOrderedConfigModules()
+      .filter(c => c.visible)
+      .map(c => MODULES_META.find(m => m.id === c.id))
+      .filter(Boolean);
+  }
+
+  /* -------------------------------------------------------------------------
+     5. 分頁切換與計時器
+     ------------------------------------------------------------------------- */
+  function switchTab(tabName) {
+    triggerImmediateSyncIfDirty();
+    document.querySelectorAll('#fw-app-root .fw-tab-pane').forEach(el => el.classList.add('fw-hidden'));
+    const target = document.getElementById('fw-tab-' + tabName);
+    if (target) target.classList.remove('fw-hidden');
+
+    document.querySelectorAll('#fw-app-root .fw-tab-btn').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-tab') === tabName);
+    });
+
+    if (tabName === 'spreadsheet') updateCloudHubUI();
+    if (tabName === 'preview') renderProposal();
+    if (tabName === 'admin') renderAdminView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function fmtTime(sec) {
+    return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }
+  function updateTimerUI(txt) {
+    document.getElementById('fw-timer-display').textContent = fmtTime(timerSec);
+    const badge = document.getElementById('fw-timer-badge');
+    badge.textContent = txt;
+    badge.className = 'fw-badge ' + (txt === '倒數中' ? 'fw-badge-amber' : txt === '時間到！' ? 'fw-badge-danger' : 'fw-badge-slate');
+  }
+  function playChime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.18);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.48);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.18); osc.stop(ctx.currentTime + i * 0.18 + 0.48);
+      });
+    } catch (e) {}
+  }
+
+  /* -------------------------------------------------------------------------
+     6. 動態側邊欄與進度計算
+     ------------------------------------------------------------------------- */
+  function isModuleCompleted(id) {
+    const m = state[id];
+    if (!m) return false;
+    if (id === 'm01') return !!(m.title.trim() && m.slogan.trim());
+    if (id === 'm02') return !!(m.background.trim() || m.painPoint.trim());
+    if (id === 'm03') return !!(m.qualitative.trim() && (m.kpiVisitors.trim() || m.kpiMedia.trim()));
+    if (id === 'm04') return !!m.primaryTA.trim();
+    if (id === 'm05') return !!(m.datetime.trim() && m.venue.trim());
+    if (id === 'm06') return !!(m.hook1.trim() && m.rundown && m.rundown.length > 0);
+    if (id === 'm07') return !!(m.preheat.trim() || m.launch.trim());
+    if (id === 'm08') return !!(m.layout.trim() || m.avSpec.trim());
+    if (id === 'm09') return !!(m.orgRoles && m.orgRoles.some(r => r.title.trim() && r.assignee.trim()));
+    if (id === 'm10') return !!(m.milestones && m.milestones.some(ms => ms.phase.trim() && ms.task.trim()));
+    if (id === 'm11') return !!(m.items && m.items.some(i => i.name.trim() && Number(i.price) > 0));
+    if (id === 'm12') return !!(m.weatherPlan.trim() || m.safetyMedical.trim());
+    return false;
+  }
+
+  function updateProgress() {
+    const vis = getVisibleOrderedModules();
+    const total = vis.length || 1;
+    const done = vis.filter(m => isModuleCompleted(m.id)).length;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('fw-progress-text').textContent = `${pct}% (${done}/${vis.length})`;
+    document.getElementById('fw-progress-bar').style.width = `${pct}%`;
+  }
+
+  function renderModuleSidebar() {
+    const nav = document.getElementById('fw-modules-dynamic-nav');
+    const vis = getVisibleOrderedModules();
+    if (vis.length === 0) {
+      nav.innerHTML = '<div style="font-size:12px;color:#94A3B8;padding:10px;">目前所有模組皆已隱藏，請教師於後台開啟。</div>';
+      return;
+    }
+    nav.innerHTML = vis.map((m, idx) => {
+      const active = m.id === activeModuleId;
+      const done = isModuleCompleted(m.id);
+      return `<button class="fw-mod-btn ${active ? 'is-active' : ''}" onclick="FestivalWorkshop.selectModule('${m.id}')">
+        <span style="display:flex;align-items:center;gap:8px;overflow:hidden;">
+          <span style="font-family:monospace;font-size:11px;opacity:0.75;">${String(idx + 1).padStart(2, '0')}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(m.title)}</span>
+        </span>
+        ${done ? `<span style="font-size:11px;font-weight:900;color:${active ? '#6EE7B7' : '#059669'};">✓</span>` : ''}
+      </button>`;
+    }).join('');
+  }
+
+  function getActiveLogoSrc(st = state) {
+    return safeUrl(st.m01.logoBase64) || safeUrl(st.m01.logoDriveUrl);
+  }
+
+  /* -------------------------------------------------------------------------
+     7. 12 模組表單動態渲染
+     ------------------------------------------------------------------------- */
+  function renderCurrentModule() {
+    const vis = getVisibleOrderedModules();
+    const container = document.getElementById('fw-module-form-container');
+    if (vis.length === 0) {
+      container.innerHTML = '<p style="color:#64748B;">目前無開放模組，請聯繫授課教師於後台設定。</p>';
+      return;
+    }
+    const idx = Math.max(0, vis.findIndex(m => m.id === activeModuleId));
+    const mod = vis[idx];
+    activeModuleId = mod.id;
+
+    const prevBtn = document.getElementById('fw-btn-prev');
+    const nextBtn = document.getElementById('fw-btn-next');
+    prevBtn.disabled = idx === 0;
+    if (idx === vis.length - 1) {
+      nextBtn.textContent = '完成！前往生成企劃書 →';
+      nextBtn.onclick = () => switchTab('preview');
+    } else {
+      nextBtn.textContent = '下一模組 →';
+      nextBtn.onclick = () => FestivalWorkshop.navigateModule(1);
+    }
+
+    const catMap = { 1: '一、核心定位與封面', 2: '二、節目與行銷規劃', 3: '三、營運與預算' };
+    let html = `
+      <div class="fw-mb-4">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="fw-badge fw-badge-amber">模組 ${mod.num}</span>
+          <span style="font-size:12px;color:#64748B;font-weight:600;">${catMap[mod.cat]}</span>
+        </div>
+        <h2 style="font-size:21px;font-weight:900;color:#0F172A;">${escHtml(mod.title)}</h2>
+      </div>
+      <div class="fw-grid-2 fw-mb-4">
+        <div class="fw-guide-box">
+          <div style="font-weight:800;margin-bottom:6px;">💬 課堂討論引導題</div>
+          <ul style="padding-left:16px;display:flex;flex-direction:column;gap:4px;">
+            ${mod.questions.map(q => `<li>${escHtml(q)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="fw-tip-box">
+          <div style="font-weight:800;color:#1E293B;margin-bottom:6px;">💡 實務提醒</div>
+          <p>${escHtml(mod.tip)}</p>
+        </div>
+      </div>
+      <div class="fw-grid" style="gap:16px;">
+    `;
+
+    if (mod.id === 'm01') {
+      const logoSrc = getActiveLogoSrc();
+      const driveView = safeUrl(state.m01.logoViewUrl);
+      const hasGas = !!getGasUrl();
+      const cloudBadge = safeUrl(state.m01.logoDriveUrl)
+        ? `<span class="fw-badge fw-badge-emerald">✅ 已存雲端資料夾</span> ${driveView ? `<a href="${escAttr(driveView)}" target="_blank" rel="noopener" style="font-size:12px;color:#4338CA;font-weight:700;">檢視圖檔 ↗</a>` : ''}`
+        : (logoSrc ? `<span class="fw-badge fw-badge-amber">💾 本機壓縮預覽（${hasGas ? '可上傳雲端' : '教師尚未設定雲端'}）</span>` : '<span style="font-size:12px;color:#94A3B8;">尚未上傳 LOGO</span>');
+
+      html += `
+        <div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:14px;padding:16px;">
+          <div class="fw-between fw-mb-3">
+            <div>
+              <strong style="font-size:14px;">🎨 活動專屬 LOGO 上傳（自動前端壓縮至 600px 內）</strong>
+              <div style="font-size:12px;color:#64748B;">支援 PNG / JPG / SVG / WebP，避免 localStorage 容量爆倉</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${cloudBadge}</div>
+          </div>
+          <div class="fw-grid-2">
+            <label id="fw-logo-dropzone" for="fw-logo-input" class="fw-dropzone">
+              <span style="font-size:22px;margin-bottom:4px;">🖼️</span>
+              <span style="font-size:13px;font-weight:700;">點擊或拖曳上傳 LOGO 圖檔</span>
+              <span style="font-size:11.5px;color:#94A3B8;margin-top:4px;">建議去背 PNG 或向量 SVG</span>
+              <input id="fw-logo-input" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="fw-hidden" onchange="FestivalWorkshop.handleLogoFile(event)" />
+            </label>
+            <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div style="display:flex;align-items:center;gap:12px;background:#FFF;border:1px solid #E2E8F0;border-radius:12px;padding:10px;">
+                <div style="width:72px;height:72px;border-radius:10px;background:#0F172A;display:flex;align-items:center;justify-content:center;padding:6px;flex-shrink:0;overflow:hidden;">
+                  ${logoSrc ? `<img src="${escAttr(logoSrc)}" alt="LOGO" style="max-width:100%;max-height:100%;object-fit:contain;" />` : '<span style="font-size:11px;color:#94A3B8;text-align:center;">LOGO<br/>預覽</span>'}
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px;">${escHtml(state.m01.logoFileName || '尚未選擇檔案')}</div>
+                  <select class="fw-select" style="padding:6px 8px;font-size:12px;" onchange="FestivalWorkshop.updateField('m01','logoPlacement',this.value)">
+                    <option value="center_badge" ${state.m01.logoPlacement === 'center_badge' ? 'selected' : ''}>封面置中主徽章</option>
+                    <option value="top_left" ${state.m01.logoPlacement === 'top_left' ? 'selected' : ''}>封面左上角品牌標誌</option>
+                    <option value="center_and_header" ${state.m01.logoPlacement === 'center_and_header' ? 'selected' : ''}>封面置中＋內頁頁首小標</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="fw-btn fw-btn-sm fw-btn-indigo" style="flex:1;" ${!state.m01.logoBase64 ? 'disabled' : ''} onclick="FestivalWorkshop.uploadLogoToDrive()">☁️ 存至 Google 雲端</button>
+                <button class="fw-btn fw-btn-sm fw-btn-danger-outline" ${!logoSrc ? 'disabled' : ''} onclick="FestivalWorkshop.removeLogo()">移除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div><label class="fw-label">活動主名稱 *</label><input class="fw-input" value="${escAttr(state.m01.title)}" oninput="FestivalWorkshop.updateField('m01','title',this.value)" placeholder="例如：2026 淡水河畔跨界光影藝術節" /></div>
+        <div><label class="fw-label">活動副標題</label><input class="fw-input" value="${escAttr(state.m01.subtitle)}" oninput="FestivalWorkshop.updateField('m01','subtitle',this.value)" placeholder="例如：潮汐・光影・當代聲景的跨時空對話" /></div>
+        <div><label class="fw-label">核心 Slogan *</label><input class="fw-input" value="${escAttr(state.m01.slogan)}" oninput="FestivalWorkshop.updateField('m01','slogan',this.value)" placeholder="例如：讓百年河岸，在光影與樂音中重新呼吸" /></div>
+        <div><label class="fw-label">主視覺風格與氛圍描述</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m01','visual',this.value)">${escHtml(state.m01.visual)}</textarea></div>
+      `;
+    } else if (mod.id === 'm02') {
+      html += `
+        <div><label class="fw-label">政策與市場趨勢背景</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m02','background',this.value)">${escHtml(state.m02.background)}</textarea></div>
+        <div><label class="fw-label">市場痛點與舉辦契機</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m02','painPoint',this.value)">${escHtml(state.m02.painPoint)}</textarea></div>
+      `;
+    } else if (mod.id === 'm03') {
+      html += `
+        <div><label class="fw-label">質化目標與文化價值</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m03','qualitative',this.value)">${escHtml(state.m03.qualitative)}</textarea></div>
+        <div class="fw-grid-2">
+          <div><label class="fw-label">量化 KPI 1：預計參與人次</label><input class="fw-input" value="${escAttr(state.m03.kpiVisitors)}" oninput="FestivalWorkshop.updateField('m03','kpiVisitors',this.value)" /></div>
+          <div><label class="fw-label">量化 KPI 2：媒體與社群曝光</label><input class="fw-input" value="${escAttr(state.m03.kpiMedia)}" oninput="FestivalWorkshop.updateField('m03','kpiMedia',this.value)" /></div>
+          <div><label class="fw-label">量化 KPI 3：滿意度與經濟效益</label><input class="fw-input" value="${escAttr(state.m03.kpiSatisfaction)}" oninput="FestivalWorkshop.updateField('m03','kpiSatisfaction',this.value)" /></div>
+          <div><label class="fw-label">量化 KPI 4：其他指標（贊助/名單）</label><input class="fw-input" value="${escAttr(state.m03.kpiOther)}" oninput="FestivalWorkshop.updateField('m03','kpiOther',this.value)" /></div>
+        </div>
+      `;
+    } else if (mod.id === 'm04') {
+      html += `
+        <div><label class="fw-label">核心受眾（Primary TA）輪廓</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m04','primaryTA',this.value)">${escHtml(state.m04.primaryTA)}</textarea></div>
+        <div><label class="fw-label">次要受眾（Secondary TA）與參與動機</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m04','secondaryTA',this.value)">${escHtml(state.m04.secondaryTA)}</textarea></div>
+      `;
+    } else if (mod.id === 'm05') {
+      html += `
+        <div><label class="fw-label">活動日期與時間</label><input class="fw-input" value="${escAttr(state.m05.datetime)}" oninput="FestivalWorkshop.updateField('m05','datetime',this.value)" /></div>
+        <div class="fw-grid-2">
+          <div><label class="fw-label">主活動場地</label><input class="fw-input" value="${escAttr(state.m05.venue)}" oninput="FestivalWorkshop.updateField('m05','venue',this.value)" /></div>
+          <div><label class="fw-label">雨天備案場地</label><input class="fw-input" value="${escAttr(state.m05.backupVenue)}" oninput="FestivalWorkshop.updateField('m05','backupVenue',this.value)" /></div>
+        </div>
+        <div><label class="fw-label">指導 / 主辦 / 協辦單位</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m05','organizers',this.value)">${escHtml(state.m05.organizers)}</textarea></div>
+      `;
+    } else if (mod.id === 'm06') {
+      html += `
+        <div class="fw-grid" style="gap:10px;">
+          <label class="fw-label" style="margin-bottom:0;">三大核心記憶點（Hook 1 / 2 / 3）</label>
+          <input class="fw-input" value="${escAttr(state.m06.hook1)}" oninput="FestivalWorkshop.updateField('m06','hook1',this.value)" placeholder="亮點一" />
+          <input class="fw-input" value="${escAttr(state.m06.hook2)}" oninput="FestivalWorkshop.updateField('m06','hook2',this.value)" placeholder="亮點二" />
+          <input class="fw-input" value="${escAttr(state.m06.hook3)}" oninput="FestivalWorkshop.updateField('m06','hook3',this.value)" placeholder="亮點三" />
+        </div>
+        <div>
+          <div class="fw-between fw-mb-3">
+            <label class="fw-label" style="margin:0;">動態節目流程表（Rundown）</label>
+            <button class="fw-btn fw-btn-sm fw-btn-amber-soft" onclick="FestivalWorkshop.addRundown()">+ 新增流程列</button>
+          </div>
+          <div class="fw-table-wrap">
+            <table class="fw-table">
+              <thead><tr><th style="width:125px;">時間區間</th><th>節目 / 環節名稱</th><th style="width:140px;">負責單位</th><th>換場與備註</th><th style="width:44px;text-align:center;">刪</th></tr></thead>
+              <tbody>
+                ${(state.m06.rundown || []).map((r, i) => `
+                  <tr>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(r.time)}" oninput="FestivalWorkshop.updRundown(${i},'time',this.value)" /></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(r.program)}" oninput="FestivalWorkshop.updRundown(${i},'program',this.value)" /></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(r.unit)}" oninput="FestivalWorkshop.updRundown(${i},'unit',this.value)" /></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(r.note)}" oninput="FestivalWorkshop.updRundown(${i},'note',this.value)" /></td>
+                    <td style="text-align:center;"><button class="fw-btn fw-btn-sm fw-btn-danger-outline" onclick="FestivalWorkshop.delRundown(${i})">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    } else if (mod.id === 'm07') {
+      html += `
+        <div class="fw-grid-2">
+          <div><label class="fw-label">1. 前導預熱期（前 4–6 週）</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m07','preheat',this.value)">${escHtml(state.m07.preheat)}</textarea></div>
+          <div><label class="fw-label">2. 爆發造勢期（前 2–3 週）</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m07','launch',this.value)">${escHtml(state.m07.launch)}</textarea></div>
+          <div><label class="fw-label">3. 現場擴散期（活動當日 OMO）</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m07','onsite',this.value)">${escHtml(state.m07.onsite)}</textarea></div>
+          <div><label class="fw-label">4. 長尾延續期（後 1–2 週）</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m07','longtail',this.value)">${escHtml(state.m07.longtail)}</textarea></div>
+        </div>
+        <div><label class="fw-label">KOL / 媒體合作規劃</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m07','kolMedia',this.value)">${escHtml(state.m07.kolMedia)}</textarea></div>
+      `;
+    } else if (mod.id === 'm08') {
+      html += `
+        <div><label class="fw-label">場地分區與動線規劃</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m08','layout',this.value)">${escHtml(state.m08.layout)}</textarea></div>
+        <div><label class="fw-label">燈光、音響、視訊（AV）規格</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m08','avSpec',this.value)">${escHtml(state.m08.avSpec)}</textarea></div>
+        <div><label class="fw-label">電力與網路專線需求</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m08','powerNet',this.value)">${escHtml(state.m08.powerNet)}</textarea></div>
+      `;
+    } else if (mod.id === 'm09') {
+      const filtered = divisionFilter === '全部' ? ROLE_ENCYCLOPEDIA : ROLE_ENCYCLOPEDIA.filter(r => r.division === divisionFilter);
+      const activeR = ROLE_ENCYCLOPEDIA.find(r => r.id === selectedRoleId) || filtered[0];
+      html += `
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:16px;">
+          <strong style="font-size:14px;display:block;margin-bottom:8px;">📚 Part A：大型活動 13 種標準職位百科</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            ${['全部', ...ORG_DIVISIONS].map(d => `<button class="fw-btn fw-btn-sm ${divisionFilter === d ? 'fw-btn-primary' : 'fw-btn-outline'}" onclick="FestivalWorkshop.setDivFilter('${d}')">${d}</button>`).join('')}
+          </div>
+          <div class="fw-enc-grid">
+            <div class="fw-role-list">
+              ${filtered.map(r => `
+                <button class="fw-role-item ${activeR && activeR.id === r.id ? 'is-active' : ''}" onclick="FestivalWorkshop.selRole('${r.id}')">
+                  <div><div style="font-size:12.5px;font-weight:700;">${escHtml(r.title)}</div><div style="font-size:11px;color:#64748B;">${escHtml(r.division)}</div></div>
+                  ${r.core ? '<span class="fw-badge fw-badge-amber">核心</span>' : ''}
+                </button>
+              `).join('')}
+            </div>
+            <div style="background:#FFF;border:1px solid #E2E8F0;border-radius:12px;padding:14px;font-size:12.5px;">
+              ${activeR ? `
+                <div class="fw-between fw-mb-3" style="padding-bottom:8px;border-bottom:1px solid #F1F5F9;">
+                  <div><span class="fw-badge fw-badge-amber">${escHtml(activeR.division)}</span><h4 style="font-size:15px;font-weight:900;margin-top:4px;">${escHtml(activeR.title)}</h4></div>
+                  <button class="fw-btn fw-btn-sm fw-btn-amber" onclick="FestivalWorkshop.addRoleFromEnc('${activeR.id}')">＋ 加入本組</button>
+                </div>
+                <p style="margin-bottom:6px;"><strong>核心職務：</strong>${escHtml(activeR.summary)}</p>
+                <p style="margin-bottom:6px;"><strong>📅 籌備任務：</strong>${escHtml(activeR.prepTasks)}</p>
+                <p style="margin-bottom:6px;"><strong>🎬 當日任務：</strong>${escHtml(activeR.showTasks)}</p>
+                <p style="background:#F8FAFC;padding:8px;border-radius:8px;"><strong>🤝 對接窗口：</strong>${escHtml(activeR.interface)}</p>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="fw-between fw-mb-3">
+            <strong style="font-size:14px;">📋 Part B：本組團隊組織分工表</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="fw-btn fw-btn-sm fw-btn-primary" onclick="FestivalWorkshop.loadStdOrg()">⚡ 載入 8 核心編制</button>
+              <button class="fw-btn fw-btn-sm fw-btn-amber-soft" onclick="FestivalWorkshop.addCustomRole()">＋ 自訂職位</button>
+            </div>
+          </div>
+          <div class="fw-grid" style="gap:10px;">
+            ${(state.m09.orgRoles || []).map((r, i) => `
+              <div style="border:1px solid #E2E8F0;border-radius:12px;padding:12px;background:#FFF;">
+                <div class="fw-grid-4 fw-mb-3">
+                  <select class="fw-select" style="padding:6px 8px;font-size:12px;" onchange="FestivalWorkshop.updRole(${i},'division',this.value)">
+                    ${ORG_DIVISIONS.map(d => `<option value="${d}" ${r.division === d ? 'selected' : ''}>${d}</option>`).join('')}
+                  </select>
+                  <input class="fw-input" style="padding:6px 8px;font-size:12px;font-weight:700;" value="${escAttr(r.title)}" oninput="FestivalWorkshop.updRole(${i},'title',this.value)" placeholder="職位名稱" />
+                  <input class="fw-input" style="padding:6px 8px;font-size:12px;background:#FFFBEB;" value="${escAttr(r.assignee)}" oninput="FestivalWorkshop.updRole(${i},'assignee',this.value)" placeholder="負責組員姓名" />
+                  <button class="fw-btn fw-btn-sm fw-btn-danger-outline" onclick="FestivalWorkshop.delRole(${i})">刪除職位</button>
+                </div>
+                <div class="fw-grid-3">
+                  <input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(r.summary)}" oninput="FestivalWorkshop.updRole(${i},'summary',this.value)" placeholder="核心職務" />
+                  <input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(r.prepTasks)}" oninput="FestivalWorkshop.updRole(${i},'prepTasks',this.value)" placeholder="籌備任務" />
+                  <input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(r.showTasks)}" oninput="FestivalWorkshop.updRole(${i},'showTasks',this.value)" placeholder="當日任務" />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <strong style="font-size:14px;display:block;margin-bottom:10px;">🌳 Part C：即時視覺化組織架構圖</strong>
+          <div id="fw-live-org-chart" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:18px;">
+            ${renderOrgChartHTML(state.m09.orgRoles)}
+          </div>
+        </div>
+      `;
+    } else if (mod.id === 'm10') {
+      html += `
+        <div>
+          <div class="fw-between fw-mb-3">
+            <label class="fw-label" style="margin:0;">籌備期關鍵里程碑時程表</label>
+            <button class="fw-btn fw-btn-sm fw-btn-amber-soft" onclick="FestivalWorkshop.addMilestone()">+ 新增時程</button>
+          </div>
+          <div class="fw-table-wrap">
+            <table class="fw-table">
+              <thead><tr><th style="width:140px;">階段時間</th><th>核心執行事項</th><th style="width:155px;">負責組別</th><th style="width:44px;text-align:center;">刪</th></tr></thead>
+              <tbody>
+                ${(state.m10.milestones || []).map((ms, i) => `
+                  <tr>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;font-weight:700;" value="${escAttr(ms.phase)}" oninput="FestivalWorkshop.updMilestone(${i},'phase',this.value)" /></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(ms.task)}" oninput="FestivalWorkshop.updMilestone(${i},'task',this.value)" /></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(ms.owner)}" oninput="FestivalWorkshop.updMilestone(${i},'owner',this.value)" /></td>
+                    <td style="text-align:center;"><button class="fw-btn fw-btn-sm fw-btn-danger-outline" onclick="FestivalWorkshop.delMilestone(${i})">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    } else if (mod.id === 'm11') {
+      const calc = calcBudget();
+      html += `
+        <div>
+          <div class="fw-between fw-mb-3">
+            <label class="fw-label" style="margin:0;">動態經費預算計算器（NT$）</label>
+            <button class="fw-btn fw-btn-sm fw-btn-amber-soft" onclick="FestivalWorkshop.addBudget()">+ 新增預算項目</button>
+          </div>
+          <div class="fw-table-wrap fw-mb-4">
+            <table class="fw-table">
+              <thead><tr><th style="width:120px;">類別</th><th>項目名稱</th><th style="width:110px;text-align:right;">單價</th><th style="width:74px;text-align:right;">數量</th><th style="width:105px;text-align:right;">小計</th><th style="width:44px;text-align:center;">刪</th></tr></thead>
+              <tbody>
+                ${(state.m11.items || []).map((it, i) => `
+                  <tr>
+                    <td><select class="fw-select" style="padding:6px;font-size:12px;" onchange="FestivalWorkshop.updBudget(${i},'category',this.value)">${BUDGET_CATEGORIES.map(c => `<option value="${c}" ${it.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;" value="${escAttr(it.name)}" oninput="FestivalWorkshop.updBudget(${i},'name',this.value)" /></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;text-align:right;" type="number" min="0" value="${it.price}" oninput="FestivalWorkshop.updBudget(${i},'price',Number(this.value))" /></td>
+                    <td><input class="fw-input" style="padding:6px 8px;font-size:12px;text-align:right;" type="number" min="1" value="${it.qty}" oninput="FestivalWorkshop.updBudget(${i},'qty',Number(this.value))" /></td>
+                    <td id="fw-bsub-${i}" style="text-align:right;font-family:monospace;font-weight:700;">$${((it.price || 0) * (it.qty || 0)).toLocaleString()}</td>
+                    <td style="text-align:center;"><button class="fw-btn fw-btn-sm fw-btn-danger-outline" onclick="FestivalWorkshop.delBudget(${i})">✕</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="fw-card-dark fw-grid-2">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="fw-between"><span style="font-size:13px;color:#CBD5E1;">項目小計</span><strong id="fw-bs-sub" style="font-family:monospace;">NT$ ${calc.subtotal.toLocaleString()}</strong></div>
+              <div>
+                <div class="fw-between" style="font-size:12.5px;margin-bottom:6px;">
+                  <span style="color:#FDE68A;">預備金比例：<span id="fw-bs-rate">${calc.rate}</span>%</span>
+                  <strong id="fw-bs-cont" style="font-family:monospace;color:#FBBF24;">+ NT$ ${calc.contingency.toLocaleString()}</strong>
+                </div>
+                <input type="range" min="5" max="10" step="1" value="${calc.rate}" style="width:100%;accent-color:#F59E0B;" oninput="FestivalWorkshop.updCont(Number(this.value))" />
+              </div>
+              <div class="fw-between" style="padding-top:10px;border-top:1px solid #334155;">
+                <strong>總預算（含預備金）</strong>
+                <strong id="fw-bs-total" style="font-size:20px;font-family:monospace;color:#FBBF24;">NT$ ${calc.total.toLocaleString()}</strong>
+              </div>
+            </div>
+            <div id="fw-bs-breakdown">${renderBudgetBreakdownHTML(calc)}</div>
+          </div>
+        </div>
+      `;
+    } else if (mod.id === 'm12') {
+      html += `
+        <div><label class="fw-label">1. 天候異常與雨天備案（Plan B）</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m12','weatherPlan',this.value)">${escHtml(state.m12.weatherPlan)}</textarea></div>
+        <div><label class="fw-label">2. 人流安全管制與醫療救護規劃</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m12','safetyMedical',this.value)">${escHtml(state.m12.safetyMedical)}</textarea></div>
+        <div><label class="fw-label">3. 電力設備異常與演出人員缺席應變</label><textarea class="fw-textarea" oninput="FestivalWorkshop.updateField('m12','techTalentPlanB',this.value)">${escHtml(state.m12.techTalentPlanB)}</textarea></div>
+      `;
+    }
+
+    html += '</div>';
+    container.innerHTML = html;
+    if (mod.id === 'm01') bindDropzone('fw-logo-dropzone', compressAndLoadLogo);
+  }
+
+  function renderOrgChartHTML(roles) {
+    const list = roles || [];
+    if (!list.length) return '<div style="text-align:center;font-size:12.5px;color:#94A3B8;padding:16px;">尚未新增團隊職位</div>';
+    const top = list.filter(r => r.division === '總籌決策組');
+    const execs = ORG_DIVISIONS.filter(d => d !== '總籌決策組')
+      .map(d => ({ name: d, items: list.filter(r => r.division === d) }))
+      .filter(g => g.items.length > 0);
+    return `
+      <div class="fw-org-wrap">
+        <div style="font-size:11px;font-weight:800;color:#B45309;margin-bottom:8px;">【總籌決策層】</div>
+        <div class="fw-org-top-row">
+          ${top.length ? top.map(r => `<div class="fw-org-top-node"><div style="font-size:12px;font-weight:800;color:#FBBF24;">${escHtml(r.title || '未命名')}</div><div style="font-size:12px;margin-top:2px;">${escHtml(r.assignee || '待指派')}</div></div>`).join('') : '<div class="fw-badge fw-badge-slate">尚未指派總籌決策職位</div>'}
+        </div>
+        ${execs.length ? `
+          <div class="fw-org-line"></div>
+          <div class="fw-org-exec-grid">
+            ${execs.map(div => `
+              <div class="fw-org-div-card">
+                <div style="font-size:11.5px;font-weight:800;color:#3730A3;background:#EEF2FF;padding:5px 8px;border-radius:8px;text-align:center;margin-bottom:8px;">${escHtml(div.name)}</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${div.items.map(r => `<div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;background:#F8FAFC;border:1px solid #E2E8F0;padding:5px 8px;border-radius:8px;"><strong style="color:#1E293B;">${escHtml(r.title)}</strong><span style="color:#B45309;font-weight:700;">${escHtml(r.assignee || '待指派')}</span></div>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function calcBudget(st = state) {
+    const byCat = {};
+    BUDGET_CATEGORIES.forEach(c => byCat[c] = 0);
+    let subtotal = 0;
+    (st.m11.items || []).forEach(it => {
+      const amt = (Number(it.price) || 0) * (Number(it.qty) || 0);
+      subtotal += amt;
+      byCat[BUDGET_CATEGORIES.includes(it.category) ? it.category : '人事雜支'] += amt;
+    });
+    const rate = Number(st.m11.contingencyRate) || 0;
+    const contingency = Math.round(subtotal * (rate / 100));
+    return { subtotal, contingency, total: subtotal + contingency, rate, byCat };
+  }
+
+  function refreshBudgetUI() {
+    const c = calcBudget();
+    const elSub = document.getElementById('fw-bs-sub');
+    if (!elSub) return;
+    elSub.textContent = 'NT$ ' + c.subtotal.toLocaleString();
+    document.getElementById('fw-bs-rate').textContent = c.rate;
+    document.getElementById('fw-bs-cont').textContent = '+ NT$ ' + c.contingency.toLocaleString();
+    document.getElementById('fw-bs-total').textContent = 'NT$ ' + c.total.toLocaleString();
+    document.getElementById('fw-bs-breakdown').innerHTML = renderBudgetBreakdownHTML(c);
+  }
+
+  function renderBudgetBreakdownHTML(calc) {
+    return '<div style="font-size:12px;font-weight:700;color:#CBD5E1;margin-bottom:8px;">各類別佔比</div>' +
+      BUDGET_CATEGORIES.map(c => {
+        const amt = calc.byCat[c] || 0;
+        const pct = calc.subtotal > 0 ? Math.round((amt / calc.subtotal) * 100) : 0;
+        return `<div style="margin-bottom:8px;font-size:12px;">
+          <div class="fw-between" style="color:#E2E8F0;margin-bottom:3px;"><span>${c}</span><span style="font-family:monospace;">$${amt.toLocaleString()} (${pct}%)</span></div>
+          <div style="height:6px;background:#334155;border-radius:999px;overflow:hidden;"><div style="height:100%;background:#F59E0B;width:${pct}%;"></div></div>
+        </div>`;
+      }).join('');
+  }
+
+  /* -------------------------------------------------------------------------
+     8. LOGO 前端 Canvas 壓縮與雲端上傳
+     ------------------------------------------------------------------------- */
+  function bindDropzone(id, handler) {
+    const dz = document.getElementById(id);
+    if (!dz) return;
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('is-drag'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('is-drag'); }));
+    dz.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handler(f); });
+  }
+
+  function compressAndLoadLogo(file) {
+    const allowed = ['image/png', 'image/jpeg', 'image/svg+xml', 'image/webp'];
+    if (!allowed.includes(file.type)) return showToast('僅支援 PNG、JPG、SVG 或 WebP 圖檔。', 'warning');
+    if (file.size > 5 * 1024 * 1024) return showToast('原始檔案請勿超過 5MB。', 'warning');
+
+    if (file.type === 'image/svg+xml') {
+      const reader = new FileReader();
+      reader.onload = e => applyCompressedLogo(e.target.result, file.name, file.type);
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 600;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        let outMime = 'image/webp';
+        let dataUrl = canvas.toDataURL(outMime, 0.85);
+        if (!dataUrl.startsWith('data:image/webp')) {
+          outMime = 'image/png';
+          dataUrl = canvas.toDataURL(outMime);
+        }
+        applyCompressedLogo(dataUrl, file.name, outMime);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyCompressedLogo(dataUrl, fileName, mimeType) {
+    state.m01.logoBase64 = dataUrl;
+    state.m01.logoFileName = fileName;
+    state.m01.logoMimeType = mimeType;
+    state.m01.logoDriveUrl = '';
+    state.m01.logoViewUrl = '';
+    saveState(true);
+    renderCurrentModule();
+    showToast(`🖼️ 已壓縮載入 LOGO「${fileName}」！`, 'success');
+  }
+
+  /* -------------------------------------------------------------------------
+     9. CSV 無損序列化與 GAS 雙向串接
+     ------------------------------------------------------------------------- */
+  function stateToRowArray(st) {
+    const calc = calcBudget(st);
+    const cloneForJson = JSON.parse(JSON.stringify(st));
+    if (cloneForJson.m01.logoDriveUrl) cloneForJson.m01.logoBase64 = '';
+    return [
+      st.meta.groupId || genGroupId(),
+      st.meta.updatedAt || new Date().toLocaleString('zh-TW', { hour12: false }),
+      st.meta.group || '未命名組別',
+      st.meta.members || '',
+      st.meta.status || '草稿',
+      `${st.m01.title} / ${st.m01.subtitle}`,
+      `Slogan：${st.m01.slogan}\n視覺概念：${st.m01.visual}`,
+      st.m01.logoDriveUrl || '',
+      st.m01.logoPlacement || 'center_badge',
+      `【背景】${st.m02.background}\n【痛點】${st.m02.painPoint}`,
+      st.m03.qualitative,
+      `人次：${st.m03.kpiVisitors}\n媒體：${st.m03.kpiMedia}\n效益：${st.m03.kpiSatisfaction}\n其他：${st.m03.kpiOther}`,
+      `【核心TA】${st.m04.primaryTA}\n【次要TA】${st.m04.secondaryTA}`,
+      `時間：${st.m05.datetime}\n主場地：${st.m05.venue}\n雨備：${st.m05.backupVenue}\n單位：${st.m05.organizers}`,
+      `1.${st.m06.hook1}\n2.${st.m06.hook2}\n3.${st.m06.hook3}`,
+      (st.m06.rundown || []).map(r => `${r.time} ${r.program} (${r.unit})`).join('\n'),
+      `前導：${st.m07.preheat}\n爆發：${st.m07.launch}\n現場：${st.m07.onsite}\n長尾：${st.m07.longtail}\nKOL：${st.m07.kolMedia}`,
+      `動線：${st.m08.layout}\nAV：${st.m08.avSpec}\n電力網路：${st.m08.powerNet}`,
+      JSON.stringify(st.m09.orgRoles || []),
+      (st.m10.milestones || []).map(ms => `${ms.phase}：${ms.task} (${ms.owner})`).join('\n'),
+      `預備金${calc.rate}%｜總預算 NT$ ${calc.total.toLocaleString()}`,
+      `天候：${st.m12.weatherPlan}\n醫療：${st.m12.safetyMedical}\n備案：${st.m12.techTalentPlanB}`,
+      JSON.stringify(cloneForJson)
+    ];
+  }
+
+  function rowArrayToState(row) {
+    const rawJsonCell = row[22] || '';
+    if (rawJsonCell.trim().startsWith('{')) {
+      try {
+        const parsed = JSON.parse(rawJsonCell);
+        const empty = getEmptyState();
+        return {
+          ...empty, ...parsed,
+          meta: { ...empty.meta, ...(parsed.meta || {}), groupId: row[0] || (parsed.meta && parsed.meta.groupId) || genGroupId() }
+        };
+      } catch (e) {}
+    }
+    const st = getEmptyState();
+    st.meta.groupId = row[0] || genGroupId();
+    st.meta.updatedAt = row[1] || '';
+    st.meta.group = row[2] || '匯入組別';
+    st.meta.members = row[3] || '';
+    st.meta.status = row[4] || '草稿';
+    st.m01.title = row[5] || '';
+    st.m01.logoDriveUrl = safeUrl(row[7] || '');
+    return st;
+  }
+
+  function escapeCSV(v) {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function parseCSV(text) {
+    const clean = text.replace(/^\uFEFF/, '');
+    const rows = []; let row = [], cell = '', inQ = false;
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i], nx = clean[i + 1];
+      if (inQ) {
+        if (ch === '"' && nx === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\r' && nx === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+        else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+        else cell += ch;
+      }
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function updateCloudHubUI() {
+    document.getElementById('fw-group-id-badge').textContent = state.meta.groupId;
+    document.getElementById('fw-export-info').textContent = `${state.meta.group || '未命名組別'} — ${state.m01.title || '未命名活動'}（${state.meta.status}）`;
+    const hasGas = !!getGasUrl();
+    document.getElementById('fw-cloud-status-badge').innerHTML = hasGas
+      ? `<span class="fw-badge fw-badge-emerald">已連線（自動背景同步：${siteConfig.autoSyncEnabled ? '開啟' : '關閉'}）</span>`
+      : '<span class="fw-badge fw-badge-amber">離線模式（尚未設定 GAS URL，仍可使用 CSV）</span>';
+  }
+
+  function renderImportedGroups() {
+    const list = document.getElementById('fw-imported-list');
+    document.getElementById('fw-imported-count').textContent = `目前 ${importedGroups.length} 組資料`;
+    if (!importedGroups.length) {
+      list.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:28px;background:#F8FAFC;border-radius:12px;border:1px dashed #CBD5E1;color:#94A3B8;font-size:13px;">尚無各組資料</div>';
+      return;
+    }
+    list.innerHTML = importedGroups.map((g, idx) => `
+      <div style="border:1px solid #E2E8F0;border-radius:12px;padding:14px;background:#F8FAFC;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="fw-between fw-mb-3">
+            <strong style="font-size:14px;">${escHtml(g.meta.group)}</strong>
+            <span class="fw-badge ${g.meta.status === '已確認定稿' ? 'fw-badge-emerald' : 'fw-badge-amber'}">${escHtml(g.meta.status)}</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:800;color:#B45309;margin-bottom:4px;">${escHtml(g.m01.title || '尚未命名')}</div>
+          <div style="font-size:12px;color:#64748B;">組員：${escHtml(g.meta.members || '未填寫')}</div>
+        </div>
+        <div class="fw-grid-2">
+          <button class="fw-btn fw-btn-sm fw-btn-outline" onclick="FestivalWorkshop.applyGroup(${idx},'workshop')">載入編輯</button>
+          <button class="fw-btn fw-btn-sm fw-btn-primary" onclick="FestivalWorkshop.applyGroup(${idx},'preview')">生成企劃書</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* -------------------------------------------------------------------------
+     10. 專業企劃書生成與離線獨立 HTML 匯出
+     ------------------------------------------------------------------------- */
+  function renderProposal() {
+    const doc = document.getElementById('fw-proposal-doc');
+    const calc = calcBudget();
+    const today = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' });
+    const logoSrc = getActiveLogoSrc();
+    const pl = state.m01.logoPlacement || 'center_badge';
+    const visMods = getVisibleOrderedModules();
+
+    const topLogo = (logoSrc && pl === 'top_left')
+      ? `<img src="${escAttr(logoSrc)}" alt="LOGO" style="height:52px;object-fit:contain;background:rgba(255,255,255,0.1);padding:6px;border-radius:10px;" />`
+      : '<span style="font-size:11px;font-weight:800;letter-spacing:3px;color:#FBBF24;">ARTS FESTIVAL PROPOSAL</span>';
+
+    const centerLogo = (logoSrc && (pl === 'center_badge' || pl === 'center_and_header'))
+      ? `<div style="margin-bottom:22px;"><div style="width:104px;height:104px;border-radius:18px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);padding:10px;display:flex;align-items:center;justify-content:center;"><img src="${escAttr(logoSrc)}" alt="LOGO" style="max-width:100%;max-height:100%;object-fit:contain;" /></div></div>`
+      : '';
+
+    const innerHeader = (logoSrc && pl === 'center_and_header')
+      ? `<div class="fw-between" style="padding-bottom:14px;border-bottom:1px solid #E2E8F0;">
+           <div style="display:flex;align-items:center;gap:10px;">
+             <img src="${escAttr(logoSrc)}" alt="LOGO" style="width:36px;height:36px;object-fit:contain;background:#0F172A;border-radius:8px;padding:4px;" />
+             <div><div style="font-size:13px;font-weight:900;">${escHtml(state.m01.title || '大型展演藝術節企劃書')}</div><div style="font-size:11px;color:#64748B;">${escHtml(state.meta.group)}・${today}</div></div>
+           </div>
+           <span style="font-size:10px;font-weight:800;letter-spacing:2px;color:#D97706;">OFFICIAL PROPOSAL</span>
+         </div>`
+      : '';
+
+    const sectionBuilders = {
+      m01: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">01 主視覺與策展氛圍</h3><p style="font-size:13.5px;color:#475569;white-space:pre-line;">${escHtml(state.m01.visual || '尚未填寫')}</p></section>`,
+      m02: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">02 企劃緣起與市場痛點</h3><p style="font-size:13.5px;color:#475569;margin-bottom:8px;"><strong>背景趨勢：</strong>${escHtml(state.m02.background || '尚未填寫')}</p><p style="font-size:13.5px;color:#475569;"><strong>突破契機：</strong>${escHtml(state.m02.painPoint || '尚未填寫')}</p></section>`,
+      m03: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">03 活動目標與量化 KPI</h3><p style="font-size:13.5px;color:#475569;margin-bottom:12px;">${escHtml(state.m03.qualitative || '尚未填寫')}</p><div class="fw-grid-4"><div class="fw-card-dark" style="padding:14px;"><div style="font-size:11px;color:#FBBF24;font-weight:700;">參與人次</div><div style="font-size:12px;margin-top:4px;">${escHtml(state.m03.kpiVisitors || '未填寫')}</div></div><div class="fw-card-dark" style="padding:14px;"><div style="font-size:11px;color:#FBBF24;font-weight:700;">媒體社群</div><div style="font-size:12px;margin-top:4px;">${escHtml(state.m03.kpiMedia || '未填寫')}</div></div><div class="fw-card-dark" style="padding:14px;"><div style="font-size:11px;color:#FBBF24;font-weight:700;">滿意度與效益</div><div style="font-size:12px;margin-top:4px;">${escHtml(state.m03.kpiSatisfaction || '未填寫')}</div></div><div class="fw-card-dark" style="padding:14px;"><div style="font-size:11px;color:#FBBF24;font-weight:700;">其他指標</div><div style="font-size:12px;margin-top:4px;">${escHtml(state.m03.kpiOther || '未填寫')}</div></div></div></section>`,
+      m04: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">04 目標受眾（TA）分析</h3><p style="font-size:13.5px;color:#475569;margin-bottom:8px;"><strong>核心受眾：</strong>${escHtml(state.m04.primaryTA || '尚未填寫')}</p><p style="font-size:13.5px;color:#475569;"><strong>次要受眾：</strong>${escHtml(state.m04.secondaryTA || '尚未填寫')}</p></section>`,
+      m05: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">05 活動基本資訊</h3><div class="fw-grid-2" style="background:#F8FAFC;padding:16px;border-radius:12px;border:1px solid #E2E8F0;font-size:13.5px;"><div><strong>日期時間：</strong>${escHtml(state.m05.datetime || '未填寫')}</div><div><strong>主場地：</strong>${escHtml(state.m05.venue || '未填寫')}</div><div><strong>雨備場地：</strong>${escHtml(state.m05.backupVenue || '未填寫')}</div><div><strong>辦理單位：</strong>${escHtml(state.m05.organizers || '未填寫')}</div></div></section>`,
+      m06: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">06 三大核心亮點與節目流程表</h3><div class="fw-grid-3 fw-mb-4">${[state.m06.hook1, state.m06.hook2, state.m06.hook3].map((h, i) => `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:14px;"><div style="font-size:11px;font-weight:900;color:#D97706;">HIGHLIGHT 0${i + 1}</div><p style="font-size:13px;margin-top:6px;">${escHtml(h || '未填寫')}</p></div>`).join('')}</div><div class="fw-table-wrap"><table class="fw-table fw-table-dark"><thead><tr><th>時間區間</th><th>節目環節</th><th>負責單位</th><th>換場備註</th></tr></thead><tbody>${(state.m06.rundown || []).map(r => `<tr><td style="font-family:monospace;font-weight:700;color:#B45309;white-space:nowrap;">${escHtml(r.time)}</td><td><strong>${escHtml(r.program)}</strong></td><td>${escHtml(r.unit)}</td><td style="font-size:12px;color:#64748B;">${escHtml(r.note)}</td></tr>`).join('')}</tbody></table></div></section>`,
+      m07: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">07 行銷宣傳與 OMO 公關策略</h3><div class="fw-grid-2 fw-mb-3" style="font-size:13px;"><div style="background:#F8FAFC;padding:12px;border-radius:10px;border:1px solid #E2E8F0;"><strong style="color:#B45309;">① 前導預熱：</strong>${escHtml(state.m07.preheat || '未填寫')}</div><div style="background:#F8FAFC;padding:12px;border-radius:10px;border:1px solid #E2E8F0;"><strong style="color:#B45309;">② 爆發造勢：</strong>${escHtml(state.m07.launch || '未填寫')}</div><div style="background:#F8FAFC;padding:12px;border-radius:10px;border:1px solid #E2E8F0;"><strong style="color:#B45309;">③ 現場擴散：</strong>${escHtml(state.m07.onsite || '未填寫')}</div><div style="background:#F8FAFC;padding:12px;border-radius:10px;border:1px solid #E2E8F0;"><strong style="color:#B45309;">④ 長尾延續：</strong>${escHtml(state.m07.longtail || '未填寫')}</div></div><p style="font-size:13px;color:#475569;"><strong>KOL 與媒體合作：</strong>${escHtml(state.m07.kolMedia || '未填寫')}</p></section>`,
+      m08: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">08 場地動線與軟硬體 AV 規劃</h3><div style="font-size:13.5px;color:#475569;display:flex;flex-direction:column;gap:6px;"><p><strong>場地分區動線：</strong>${escHtml(state.m08.layout || '未填寫')}</p><p><strong>AV 硬體規格：</strong>${escHtml(state.m08.avSpec || '未填寫')}</p><p><strong>電力與網路專線：</strong>${escHtml(state.m08.powerNet || '未填寫')}</p></div></section>`,
+      m09: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">09 團隊組織架構與職責分工</h3><div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:16px;margin-bottom:14px;">${renderOrgChartHTML(state.m09.orgRoles)}</div><div class="fw-table-wrap"><table class="fw-table fw-table-dark"><thead><tr><th>所屬組別</th><th>職位 / 負責人</th><th>核心職務</th><th>籌備與當日任務</th></tr></thead><tbody>${(state.m09.orgRoles || []).map(r => `<tr><td style="font-weight:700;color:#3730A3;">${escHtml(r.division)}</td><td><strong>${escHtml(r.title)}</strong><div style="color:#B45309;font-size:12px;">${escHtml(r.assignee || '待指派')}</div></td><td style="font-size:12px;">${escHtml(r.summary)}</td><td style="font-size:12px;"><div><strong>籌備：</strong>${escHtml(r.prepTasks)}</div><div><strong>當日：</strong>${escHtml(r.showTasks)}</div></td></tr>`).join('')}</tbody></table></div></section>`,
+      m10: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">10 執行進度與籌備時程</h3><div class="fw-table-wrap"><table class="fw-table"><thead><tr><th>階段時間</th><th>核心執行事項</th><th>負責組別</th></tr></thead><tbody>${(state.m10.milestones || []).map(ms => `<tr><td style="font-weight:700;color:#B45309;white-space:nowrap;">${escHtml(ms.phase)}</td><td>${escHtml(ms.task)}</td><td style="font-size:12px;color:#64748B;">${escHtml(ms.owner)}</td></tr>`).join('')}</tbody></table></div></section>`,
+      m11: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">11 經費預算明細表</h3><div class="fw-table-wrap"><table class="fw-table fw-table-dark"><thead><tr><th>類別</th><th>項目名稱</th><th style="text-align:right;">單價</th><th style="text-align:right;">數量</th><th style="text-align:right;">小計 (NT$)</th></tr></thead><tbody>${(state.m11.items || []).map(it => `<tr><td><span class="fw-badge fw-badge-slate">${escHtml(it.category)}</span></td><td>${escHtml(it.name)}</td><td style="text-align:right;font-family:monospace;">${(Number(it.price) || 0).toLocaleString()}</td><td style="text-align:right;font-family:monospace;">${Number(it.qty) || 0}</td><td style="text-align:right;font-family:monospace;font-weight:700;">${((Number(it.price) || 0) * (Number(it.qty) || 0)).toLocaleString()}</td></tr>`).join('')}<tr style="background:#F8FAFC;font-weight:700;"><td colspan="4" style="text-align:right;">項目小計</td><td style="text-align:right;font-family:monospace;">NT$ ${calc.subtotal.toLocaleString()}</td></tr><tr style="background:#FFFBEB;font-weight:700;color:#92400E;"><td colspan="4" style="text-align:right;">不可抗力預備金（${calc.rate}%）</td><td style="text-align:right;font-family:monospace;">NT$ ${calc.contingency.toLocaleString()}</td></tr><tr style="background:#0F172A;color:#FFF;font-weight:900;"><td colspan="4" style="text-align:right;">經費總計</td><td style="text-align:right;font-family:monospace;color:#FBBF24;font-size:15px;">NT$ ${calc.total.toLocaleString()}</td></tr></tbody></table></div></section>`,
+      m12: () => `<section class="fw-print-avoid"><h3 class="fw-sec-title">12 風險評估與應變計畫（Plan B）</h3><div class="fw-grid-3" style="font-size:13px;"><div style="background:#F8FAFC;padding:14px;border-radius:12px;border:1px solid #E2E8F0;"><strong style="display:block;margin-bottom:6px;">🌧️ 天候雨備</strong>${escHtml(state.m12.weatherPlan || '未填寫')}</div><div style="background:#F8FAFC;padding:14px;border-radius:12px;border:1px solid #E2E8F0;"><strong style="display:block;margin-bottom:6px;">🚑 人流醫療</strong>${escHtml(state.m12.safetyMedical || '未填寫')}</div><div style="background:#F8FAFC;padding:14px;border-radius:12px;border:1px solid #E2E8F0;"><strong style="display:block;margin-bottom:6px;">⚡ 設備與卡司備案</strong>${escHtml(state.m12.techTalentPlanB || '未填寫')}</div></div></section>`
+    };
+
+    doc.innerHTML = `
+      <div class="fw-cover fw-print-break">
+        <div class="fw-between" style="border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:16px;">
+          ${topLogo}
+          <span class="fw-badge ${state.meta.status === '已確認定稿' ? 'fw-badge-emerald' : 'fw-badge-amber'}">${escHtml(state.meta.status)}</span>
+        </div>
+        <div style="margin:36px 0;">
+          ${centerLogo}
+          <div style="color:#FBBF24;font-weight:700;font-size:15px;margin-bottom:8px;">${escHtml(state.m01.subtitle || '大型展演藝術節活動企劃書')}</div>
+          <h1 style="font-size:34px;font-weight:900;line-height:1.25;margin-bottom:18px;">${escHtml(state.m01.title || '尚未命名之藝術節活動')}</h1>
+          <div style="border-left:4px solid #F59E0B;padding-left:14px;font-size:17px;color:#E2E8F0;font-style:italic;">「${escHtml(state.m01.slogan || '請於模組 01 填寫核心 Slogan')}」</div>
+        </div>
+        <div class="fw-grid-3" style="border-top:1px solid rgba(255,255,255,0.15);padding-top:16px;font-size:12.5px;color:#CBD5E1;">
+          <div><div style="color:#94A3B8;font-size:11px;">提案組別</div><strong style="color:#FFF;">${escHtml(state.meta.group || '未填寫')}</strong></div>
+          <div><div style="color:#94A3B8;font-size:11px;">企劃團隊</div><strong style="color:#FFF;">${escHtml(state.meta.members || '未填寫')}</strong></div>
+          <div><div style="color:#94A3B8;font-size:11px;">提案日期</div><strong style="color:#FFF;">${today}</strong></div>
+        </div>
+      </div>
+      <div class="fw-proposal-body">
+        ${innerHeader}
+        <section class="fw-print-avoid" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:16px;">
+          <div style="font-size:13px;font-weight:900;margin-bottom:10px;">📑 企劃書目錄 CONTENTS</div>
+          <div class="fw-grid-3" style="font-size:12.5px;color:#475569;">
+            ${visMods.map((m, i) => `<div><strong>${String(i + 1).padStart(2, '0')}</strong> ${escHtml(m.title)}</div>`).join('')}
+          </div>
+        </section>
+        ${visMods.map(m => sectionBuilders[m.id]()).join('')}
+      </div>
+    `;
+  }
+
+  /* -------------------------------------------------------------------------
+     11. 教師後台控制台 (Admin Console)
+     ------------------------------------------------------------------------- */
+  function isAdminAuthed() {
+    return sessionStorage.getItem(SESSION_ADMIN_KEY) === '1';
+  }
+
+  function updateAdminAutoSyncBtn() {
+    const btn = document.getElementById('fw-admin-autosync-btn');
+    if (!btn) return;
+    btn.textContent = siteConfig.autoSyncEnabled ? '已開啟' : '已關閉';
+    btn.className = 'fw-btn fw-btn-sm ' + (siteConfig.autoSyncEnabled ? 'fw-btn-emerald' : 'fw-btn-outline');
+  }
+
+  function renderAdminView() {
+    const authed = isAdminAuthed();
+    document.getElementById('fw-admin-login-panel').classList.toggle('fw-hidden', authed);
+    document.getElementById('fw-admin-console').classList.toggle('fw-hidden', !authed);
+    if (authed) {
+      document.getElementById('fw-admin-gas-url').value = getGasUrl();
+      document.getElementById('fw-gas-code').textContent = GAS_BACKEND_SCRIPT;
+      updateAdminAutoSyncBtn();
+      renderAdminModuleList();
+    }
+  }
+
+  function renderAdminModuleList() {
+    const el = document.getElementById('fw-admin-module-list');
+    if (!el) return;
+    const ordered = getOrderedConfigModules();
+    el.innerHTML = ordered.map((cfg, idx) => {
+      const meta = MODULES_META.find(m => m.id === cfg.id);
+      return `
+        <div class="fw-admin-row" style="opacity:${cfg.visible ? '1' : '0.55'};">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="fw-badge fw-badge-slate">${String(idx + 1).padStart(2, '0')}</span>
+            <strong style="font-size:13px;">${escHtml(meta ? meta.title : cfg.id)}</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="fw-btn fw-btn-sm fw-btn-outline" ${idx === 0 ? 'disabled' : ''} onclick="FestivalWorkshop.moveModule('${cfg.id}',-1)">↑</button>
+            <button class="fw-btn fw-btn-sm fw-btn-outline" ${idx === ordered.length - 1 ? 'disabled' : ''} onclick="FestivalWorkshop.moveModule('${cfg.id}',1)">↓</button>
+            <button class="fw-btn fw-btn-sm ${cfg.visible ? 'fw-btn-emerald' : 'fw-btn-outline'}" onclick="FestivalWorkshop.toggleModuleVis('${cfg.id}')">${cfg.visible ? '顯示中' : '已隱藏'}</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const GAS_BACKEND_SCRIPT = `const PROPOSAL_SHEET = "Proposals";
+const CONFIG_SHEET = "SiteConfig";
+const LOGO_FOLDER_NAME = "大型展演藝術節企劃書_LOGO圖檔";
+const HEADERS = ${JSON.stringify(CSV_HEADERS)};
+
+function getOrCreateSheet(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0 && headers) sh.appendRow(headers);
+  return sh;
+}
+
+function doGet(e) {
+  try {
+    const pSheet = getOrCreateSheet(PROPOSAL_SHEET, HEADERS);
+    const cSheet = getOrCreateSheet(CONFIG_SHEET, ["Key", "Value"]);
+    const pRows = pSheet.getDataRange().getValues();
+    const cRows = cSheet.getDataRange().getValues();
+    let configObj = null;
+    for (let i = 1; i < cRows.length; i++) {
+      if (cRows[i][0] === "siteConfig" && cRows[i][1]) {
+        configObj = JSON.parse(cRows[i][1]);
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "ok", rows: pRows, siteConfig: configObj
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const payload = JSON.parse(e.postData.contents);
+
+    if (payload.action === "uploadLogo") {
+      const folders = DriveApp.getFoldersByName(LOGO_FOLDER_NAME);
+      const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(LOGO_FOLDER_NAME);
+      const raw = payload.base64Data.indexOf(",") > -1 ? payload.base64Data.split(",")[1] : payload.base64Data;
+      const safeName = (payload.groupName || "未命名").replace(/[\\\\/:*?"<>|]/g, "_") + "_" + (payload.fileName || "logo.png");
+      const blob = Utilities.newBlob(Utilities.base64Decode(raw), payload.mimeType || "image/png", safeName);
+      const file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "ok",
+        fileId: file.getId(),
+        directImageUrl: "https://lh3.googleusercontent.com/d/" + file.getId(),
+        viewUrl: file.getUrl()
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (payload.action === "saveConfig") {
+      const cSheet = getOrCreateSheet(CONFIG_SHEET, ["Key", "Value"]);
+      const data = cSheet.getDataRange().getValues();
+      const val = JSON.stringify(payload.siteConfig);
+      let updated = false;
+      for (let i = 1; i < data.length; i++) {
+        if (data[i][0] === "siteConfig") {
+          cSheet.getRange(i + 1, 2).setValue(val);
+          updated = true; break;
+        }
+      }
+      if (!updated) cSheet.appendRow(["siteConfig", val]);
+      return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    const pSheet = getOrCreateSheet(PROPOSAL_SHEET, HEADERS);
+    const row = payload.row;
+    const data = pSheet.getDataRange().getValues();
+    let updated = false;
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] && data[i][0] === row[0]) {
+        pSheet.getRange(i + 1, 1, 1, row.length).setValues([row]);
+        updated = true; break;
+      }
+    }
+    if (!updated) pSheet.appendRow(row);
+    return ContentService.createTextOutput(JSON.stringify({ status: "ok", updated: updated }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+  /* -------------------------------------------------------------------------
+     12. 對外暴露單一命名空間 FestivalWorkshop
+     ------------------------------------------------------------------------- */
+  window.FestivalWorkshop = {
+    switchTab,
+    syncToCloudNow(silent = false) {
+      if (silent) return syncToCloudSilent(false);
+      return this.pushToGoogleSheets();
+    },
+    setTimer(m) {
+      clearInterval(timerInt); timerInt = null;
+      timerInit = m * 60; timerSec = timerInit;
+      document.getElementById('fw-timer-card').classList.remove('fw-timer-finished');
+      document.getElementById('fw-timer-toggle').textContent = '▶ 開始倒數';
+      updateTimerUI('待命中');
+    },
+    toggleTimer() {
+      const btn = document.getElementById('fw-timer-toggle');
+      const card = document.getElementById('fw-timer-card');
+      card.classList.remove('fw-timer-finished');
+      if (timerInt) {
+        clearInterval(timerInt); timerInt = null;
+        btn.textContent = '▶ 繼續倒數'; updateTimerUI('已暫停');
+      } else {
+        if (timerSec <= 0) timerSec = timerInit;
+        btn.textContent = '⏸ 暫停計時'; updateTimerUI('倒數中');
+        timerInt = setInterval(() => {
+          timerSec--;
+          if (timerSec <= 0) {
+            timerSec = 0; clearInterval(timerInt); timerInt = null;
+            btn.textContent = '▶ 重新開始'; updateTimerUI('時間到！');
+            card.classList.add('fw-timer-finished'); playChime();
+            showToast('⏰ 討論時間結束！', 'warning');
+          } else {
+            document.getElementById('fw-timer-display').textContent = fmtTime(timerSec);
+          }
+        }, 1000);
+      }
+    },
+    resetTimer() {
+      clearInterval(timerInt); timerInt = null; timerSec = timerInit;
+      document.getElementById('fw-timer-card').classList.remove('fw-timer-finished');
+      document.getElementById('fw-timer-toggle').textContent = '▶ 開始倒數';
+      updateTimerUI('待命中');
+    },
+    selectModule(id) {
+      triggerImmediateSyncIfDirty();
+      activeModuleId = id;
+      renderModuleSidebar();
+      renderCurrentModule();
+    },
+    navigateModule(delta) {
+      triggerImmediateSyncIfDirty();
+      const vis = getVisibleOrderedModules();
+      const idx = vis.findIndex(m => m.id === activeModuleId);
+      const next = idx + delta;
+      if (next >= 0 && next < vis.length) {
+        activeModuleId = vis[next].id;
+        renderModuleSidebar(); renderCurrentModule();
+        window.scrollTo({ top: 100, behavior: 'smooth' });
+      }
+    },
+    updateMeta(f, v) { state.meta[f] = v; saveState(true); },
+    updateField(m, f, v) { state[m][f] = v; saveState(true); },
+    handleLogoFile(e) { const f = e.target.files[0]; if (f) compressAndLoadLogo(f); e.target.value = ''; },
+    removeLogo() {
+      Object.assign(state.m01, { logoBase64: '', logoFileName: '', logoMimeType: '', logoDriveUrl: '', logoViewUrl: '' });
+      saveState(true); renderCurrentModule(); showToast('已移除 LOGO。', 'info');
+    },
+    async uploadLogoToDrive() {
+      const url = getGasUrl();
+      if (!url) return showToast('請教師先至「教師後台」設定 GAS Web App URL。', 'warning');
+      try {
+        showToast('☁️ 正在上傳 LOGO 至 Google Drive...', 'info');
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadLogo', fileName: state.m01.logoFileName || 'logo.png',
+            mimeType: state.m01.logoMimeType || 'image/png', base64Data: state.m01.logoBase64,
+            groupName: state.meta.group || '未命名組別'
+          })
+        });
+        const json = await res.json();
+        if (json.status === 'ok' && json.directImageUrl) {
+          state.m01.logoDriveUrl = json.directImageUrl;
+          state.m01.logoViewUrl = json.viewUrl || '';
+          saveState(true); renderCurrentModule();
+          showToast('✅ LOGO 已成功存入 Google 雲端資料夾！', 'success');
+        } else throw new Error(json.message || '回傳錯誤');
+      } catch (e) { showToast('LOGO 上傳失敗，請確認 GAS 權限設定。', 'error'); }
+    },
+    addRundown() { state.m06.rundown.push({ time: '', program: '', unit: '', note: '' }); saveState(true); renderCurrentModule(); },
+    updRundown(i, f, v) { state.m06.rundown[i][f] = v; saveState(true); },
+    delRundown(i) { state.m06.rundown.splice(i, 1); saveState(true); renderCurrentModule(); },
+    setDivFilter(d) { divisionFilter = d; const f = d === '全部' ? ROLE_ENCYCLOPEDIA[0] : ROLE_ENCYCLOPEDIA.find(r => r.division === d); if (f) selectedRoleId = f.id; renderCurrentModule(); },
+    selRole(id) { selectedRoleId = id; renderCurrentModule(); },
+    addRoleFromEnc(id) {
+      const r = ROLE_ENCYCLOPEDIA.find(x => x.id === id);
+      if (!r) return;
+      state.m09.orgRoles.push({ division: r.division, title: r.title, assignee: '', summary: r.summary, prepTasks: r.prepTasks, showTasks: r.showTasks });
+      saveState(true); renderCurrentModule(); showToast(`已加入「${r.title}」！`, 'success');
+    },
+    loadStdOrg() {
+      state.m09.orgRoles = ROLE_ENCYCLOPEDIA.filter(r => r.core).map(r => ({ division: r.division, title: r.title, assignee: '', summary: r.summary, prepTasks: r.prepTasks, showTasks: r.showTasks }));
+      saveState(true); renderCurrentModule(); showToast('⚡ 已載入 8 核心職位編制！', 'success');
+    },
+    addCustomRole() { state.m09.orgRoles.push({ division: '前場與現場營運組', title: '', assignee: '', summary: '', prepTasks: '', showTasks: '' }); saveState(true); renderCurrentModule(); },
+    updRole(i, f, v) { state.m09.orgRoles[i][f] = v; saveState(true); const el = document.getElementById('fw-live-org-chart'); if (el) el.innerHTML = renderOrgChartHTML(state.m09.orgRoles); },
+    delRole(i) { state.m09.orgRoles.splice(i, 1); saveState(true); renderCurrentModule(); },
+    addMilestone() { state.m10.milestones.push({ phase: '', task: '', owner: '' }); saveState(true); renderCurrentModule(); },
+    updMilestone(i, f, v) { state.m10.milestones[i][f] = v; saveState(true); },
+    delMilestone(i) { state.m10.milestones.splice(i, 1); saveState(true); renderCurrentModule(); },
+    addBudget() { state.m11.items.push({ category: '節目製作', name: '', price: 0, qty: 1 }); saveState(true); renderCurrentModule(); },
+    updBudget(i, f, v) {
+      state.m11.items[i][f] = v; saveState(true);
+      const el = document.getElementById('fw-bsub-' + i);
+      if (el) el.textContent = '$' + ((state.m11.items[i].price || 0) * (state.m11.items[i].qty || 0)).toLocaleString();
+      refreshBudgetUI();
+    },
+    delBudget(i) { state.m11.items.splice(i, 1); saveState(true); renderCurrentModule(); },
+    updCont(r) { state.m11.contingencyRate = r; saveState(true); refreshBudgetUI(); },
+    loadDemoData() {
+      state = getDemoState(); saveState(false); hasUnsyncedChanges = false; updateSaveStatusUI();
+      syncMetaUI(); renderCurrentModule(); renderProposal(); updateCloudHubUI();
+      showToast('✨ 已載入「2026 淡水河畔跨界光影藝術節」示範範例！', 'success');
+    },
+    confirmClearData() {
+      showConfirm('確定要清空所有填寫內容嗎？', '清空後將產生新的組別識別碼並恢復空白表單，建議先匯出 CSV 備份。', () => {
+        state = getEmptyState(); saveState(false); hasUnsyncedChanges = false; lastCloudSyncTime = ''; updateSaveStatusUI();
+        syncMetaUI(); renderCurrentModule(); renderProposal(); updateCloudHubUI();
+        showToast('已清空表單。', 'info');
+      });
+    },
+    exportCSV() {
+      const row = stateToRowArray(state);
+      const csv = '\uFEFF' + [CSV_HEADERS.map(escapeCSV).join(','), row.map(escapeCSV).join(',')].join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `藝術節企劃_${(state.meta.group || '未命名').replace(/[\\/:*?"<>|]/g, '_')}.csv`;
+      a.click(); URL.revokeObjectURL(url);
+      if (!getGasUrl()) { hasUnsyncedChanges = false; updateSaveStatusUI(); }
+      showToast('📥 已匯出無損 UTF-8 CSV 試算表！', 'success');
+    },
+    handleCSVFile(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const rows = parseCSV(ev.target.result);
+          if (rows.length < 2) return showToast('CSV 內容不足。', 'warning');
+          importedGroups = rows.slice(1).filter(x => x.some(c => c.trim())).map(rowArrayToState);
+          renderImportedGroups(); showToast(`✅ 成功解析 ${importedGroups.length} 組資料！`, 'success');
+        } catch (err) { showToast('CSV 解析失敗。', 'error'); }
+      };
+      r.readAsText(f, 'UTF-8'); e.target.value = '';
+    },
+    applyGroup(idx, tab) {
+      state = JSON.parse(JSON.stringify(importedGroups[idx]));
+      saveState(false); hasUnsyncedChanges = false; updateSaveStatusUI();
+      syncMetaUI(); renderCurrentModule(); switchTab(tab);
+      showToast(`已套用「${state.meta.group}」企劃資料！`, 'success');
+    },
+    async pushToGoogleSheets() {
+      const url = getGasUrl();
+      if (!url) return showToast('教師尚未設定 GAS 雲端網址，請先使用 CSV 匯出。', 'warning');
+      if (isCloudSyncing) return showToast('雲端正在同步中，請稍候...', 'info');
+      clearTimeout(autoSyncTimer);
+      const sentRevision = editRevision;
+      isCloudSyncing = true; cloudSyncFailed = false; updateSaveStatusUI();
+      try {
+        showToast('☁️ 正在同步上傳至 Google 試算表...', 'info');
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveProposal', row: stateToRowArray(state) })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          lastCloudSyncTime = formatClock();
+          if (editRevision === sentRevision) hasUnsyncedChanges = false;
+          showToast(json.updated ? '✅ 已更新試算表中本組資料！' : '✅ 已新增本組企劃至試算表！', 'success');
+        } else throw new Error(json.message);
+      } catch (e) {
+        cloudSyncFailed = true;
+        showToast('雲端上傳失敗，請確認網路與 GAS 權限（已保留本機存檔）。', 'error');
+      } finally {
+        isCloudSyncing = false;
+        updateSaveStatusUI();
+      }
+    },
+    async pullFromGoogleSheets() {
+      const url = getGasUrl();
+      if (!url) return showToast('尚未設定 GAS 雲端網址。', 'warning');
+      try {
+        showToast('🔄 正在從雲端讀取各組資料...', 'info');
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.rows) && json.rows.length > 1) {
+          importedGroups = json.rows.slice(1).filter(r => r.some(c => String(c).trim())).map(r => rowArrayToState(r.map(String)));
+          renderImportedGroups(); showToast(`✅ 已讀取 ${importedGroups.length} 組資料！`, 'success');
+        } else showToast('雲端試算表尚無組別資料。', 'warning');
+      } catch (e) { showToast('雲端讀取失敗，已維持本機模式。', 'error'); }
+    },
+    downloadStandaloneHTML() {
+      renderProposal();
+      const styleText = document.querySelector('style').textContent;
+      const docHtml = document.getElementById('fw-proposal-doc').innerHTML;
+      const title = state.m01.title || '大型展演藝術節企劃書';
+      const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>${escHtml(title)}</title><style>${styleText}</style></head><body style="margin:0;background:#F1F5F9;padding:24px;"><div class="platform-embed-root" style="min-height:auto;background:transparent;"><div class="fw-proposal-paper">${docHtml}</div></div></body></html>`;
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `${title.replace(/[\\/:*?"<>|]/g, '_')}_離線企劃書.html`;
+      a.click(); URL.revokeObjectURL(url);
+      showToast('📄 已下載 100% 離線可讀獨立 HTML 企劃書！', 'success');
+    },
+    /* 教師後台方法 */
+    async adminLogin() {
+      const pwd = document.getElementById('fw-admin-pwd').value;
+      const hash = await sha256Hex(pwd);
+      if (hash === siteConfig.adminHash) {
+        sessionStorage.setItem(SESSION_ADMIN_KEY, '1');
+        document.getElementById('fw-admin-pwd').value = '';
+        renderAdminView(); showToast('✅ 歡迎進入教師後台！', 'success');
+      } else showToast('密碼錯誤，請重新輸入。', 'error');
+    },
+    adminLogout() { sessionStorage.removeItem(SESSION_ADMIN_KEY); renderAdminView(); showToast('已登出教師後台。', 'info'); },
+    moveModule(id, dir) {
+      const list = getOrderedConfigModules();
+      const i = list.findIndex(m => m.id === id);
+      const j = i + dir;
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      list.forEach((m, idx) => m.order = idx + 1);
+      siteConfig.modules = list; saveSiteConfig();
+    },
+    toggleModuleVis(id) {
+      const m = siteConfig.modules.find(x => x.id === id);
+      if (m) { m.visible = !m.visible; saveSiteConfig(); }
+    },
+    toggleAutoSync() {
+      siteConfig.autoSyncEnabled = !siteConfig.autoSyncEnabled;
+      saveSiteConfig();
+      showToast(siteConfig.autoSyncEnabled ? '⚡ 已開啟自動雲端背景同步！' : '已關閉自動雲端背景同步。', 'info');
+    },
+    applyModulePreset(preset) {
+      if (preset === 'reset') siteConfig.modules = getDefaultSiteConfig().modules;
+      else if (preset === 'all') siteConfig.modules.forEach(m => m.visible = true);
+      else if (preset === 'week1') siteConfig.modules.forEach(m => m.visible = Number(m.id.slice(1)) <= 7);
+      else if (preset === 'week2') siteConfig.modules.forEach(m => m.visible = Number(m.id.slice(1)) >= 8);
+      saveSiteConfig(); showToast('已套用模組顯示預設！', 'success');
+    },
+    saveGasUrl(url) {
+      localStorage.setItem(STORAGE_GAS_KEY, url.trim());
+      updateSaveStatusUI();
+      updateCloudHubUI();
+    },
+    toggleGasCode() { document.getElementById('fw-gas-panel').classList.toggle('fw-hidden'); },
+    async copyGasCode() {
+      try {
+        await navigator.clipboard.writeText(GAS_BACKEND_SCRIPT);
+        showToast('📋 已複製最新 GAS 腳本！', 'success');
+      } catch (e) { showToast('複製失敗，請手動全選複製。', 'warning'); }
+    },
+    async saveConfigToCloud() {
+      const url = getGasUrl();
+      if (!url) return showToast('請先輸入 GAS Web App URL。', 'warning');
+      try {
+        const res = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveConfig', siteConfig })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') showToast('☁️ 模組順序、顯隱與自動同步設定已同步至雲端！', 'success');
+        else throw new Error(json.message);
+      } catch (e) { showToast('同步失敗，請檢查 GAS 部署設定。', 'error'); }
+    },
+    async syncConfigFromCloud(silent = false) {
+      const url = getGasUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === 'ok' && json.siteConfig && Array.isArray(json.siteConfig.modules)) {
+          siteConfig = {
+            adminHash: json.siteConfig.adminHash || DEFAULT_ADMIN_HASH,
+            autoSyncEnabled: json.siteConfig.autoSyncEnabled !== false,
+            modules: json.siteConfig.modules
+          };
+          saveSiteConfig();
+          if (!silent) showToast('🔄 已從雲端同步最新課程設定！', 'success');
+        }
+      } catch (e) { if (!silent) showToast('雲端連線逾時，自動回退使用本機設定。', 'warning'); }
+    },
+    async changeAdminPassword() {
+      const np = document.getElementById('fw-new-pwd').value.trim();
+      if (np.length < 4) return showToast('新密碼至少需要 4 個字元。', 'warning');
+      siteConfig.adminHash = await sha256Hex(np);
+      saveSiteConfig();
+      document.getElementById('fw-new-pwd').value = '';
+      showToast('🔐 教師密碼已更新（若需跨裝置生效請點擊同步至雲端）。', 'success');
+    },
+    exportBackupJSON() {
+      const bundle = { exportedAt: new Date().toISOString(), siteConfig, state };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'arts_festival_backup.json';
+      a.click(); URL.revokeObjectURL(url); showToast('💾 已匯出全站 JSON 備份！', 'success');
+    },
+    importBackupJSON(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const b = JSON.parse(ev.target.result);
+          if (b.siteConfig) { siteConfig = b.siteConfig; saveSiteConfig(); }
+          if (b.state) { state = b.state; saveState(false); hasUnsyncedChanges = false; updateSaveStatusUI(); syncMetaUI(); renderCurrentModule(); }
+          showToast('✅ 已還原備份資料與模組設定！', 'success');
+        } catch (err) { showToast('JSON 備份格式無效。', 'error'); }
+      };
+      r.readAsText(f, 'UTF-8'); e.target.value = '';
+    }
+  };
+
+  function syncMetaUI() {
+    document.getElementById('fw-meta-group').value = state.meta.group || '';
+    document.getElementById('fw-meta-members').value = state.meta.members || '';
+    document.getElementById('fw-meta-status').value = state.meta.status || '草稿';
+  }
+
+  /* 啟動初始化 + Fallback 靜默同步 */
+  loadLocalData();
+  syncMetaUI();
+  renderModuleSidebar();
+  renderCurrentModule();
+  updateProgress();
+  updateSaveStatusUI();
+  bindDropzone('fw-csv-dropzone', f => FestivalWorkshop.handleCSVFile({ target: { files: [f], value: '' } }));
+  FestivalWorkshop.syncConfigFromCloud(true);
+})();
+</script>
+</body>
+</html>
